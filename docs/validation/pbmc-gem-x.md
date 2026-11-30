@@ -124,7 +124,7 @@ python -m pip install -e '.[plot]' 'scanpy==1.13.0'
 OPENBLAS_NUM_THREADS=4 NUMBA_NUM_THREADS=4 MPLBACKEND=Agg python validation/compare_pbmc.py
 ```
 
-See the [three-call vignette](../pbmc-vignette.md) for the basic workflow
+See the [mdBook quick start](../src/quickstart.md) for the basic workflow
 and [synthetic benchmarks](../../benchmarks/README.md) for performance scaling.
 
 ## User-facing QC figure gallery

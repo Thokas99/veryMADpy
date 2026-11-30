@@ -8,6 +8,7 @@ htmlcov/
 *.egg-info/
 build/
 dist/
+/docs/book/
 .DS_Store
 
 .validation-cache/

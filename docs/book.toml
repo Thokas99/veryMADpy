@@ -1,0 +1,21 @@
+[book]
+title = "veryMADpy"
+description = "MAD-based quality control for AnnData and pandas"
+authors = ["Thomas Sirchi"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+site-url = "/veryMADpy/"
+git-repository-url = "https://github.com/Thokas99/veryMADpy"
+edit-url-template = "https://github.com/Thokas99/veryMADpy/edit/main/docs/src/{path}"
+additional-css = ["theme/custom.css"]
+
+[output.html.search]
+enable = true

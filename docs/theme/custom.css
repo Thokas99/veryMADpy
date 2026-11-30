@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light dark;
+}
+
+.content main {
+  max-width: 58rem;
+}
+
+.content main a {
+  color: #216b67;
+}
+
+.navy .content main a,
+.coal .content main a {
+  color: #8fd0c5;
+}
+
+.sidebar .active {
+  border-left: 2px solid #398d83;
+}
+
+.content main img {
+  max-width: 100%;
+  height: auto;
+}

@@ -19,7 +19,7 @@ Homepage = "https://github.com/Thokas99/veryMADpy"
 Repository = "https://github.com/Thokas99/veryMADpy"
 Issues = "https://github.com/Thokas99/veryMADpy/issues"
 Changelog = "https://github.com/Thokas99/veryMADpy/blob/main/CHANGELOG.md"
-Documentation = "https://github.com/Thokas99/veryMADpy#quick-start"
+Documentation = "https://thokas99.github.io/veryMADpy/"
 Citation = "https://github.com/Thokas99/veryMADpy/blob/main/CITATION.cff"
 
 [project.optional-dependencies]
