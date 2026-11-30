@@ -34,8 +34,6 @@
   two-sided defaults. See the [validation report](docs/validation/pbmc-gem-x.md).
 - Vendor cell-type labels were available for only one donor and are not
   ground-truth cell-quality labels.
-- veryMADpy 0.1.0 is distributed from this GitHub release and is not published
-  on PyPI.
 - In-place DataFrame filtering uses pandas' private `_update_inplace()` hook
   to preserve duplicate indices. Use `copy=True` for a portable DataFrame
   workflow if that hook is unavailable.
