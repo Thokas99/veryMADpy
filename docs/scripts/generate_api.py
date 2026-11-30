@@ -7,7 +7,9 @@ import inspect
 import json
 import re
 import sys
+import types
 from pathlib import Path
+from typing import Union, get_args, get_origin
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -65,10 +67,25 @@ def parameter_docs(lines: list[str]) -> dict[str, str]:
 
 
 def _type_name(annotation: object) -> str:
+    if annotation is type(None):
+        return "None"
+    origin = get_origin(annotation)
+    if origin in {Union, types.UnionType}:
+        return " | ".join(_type_name(argument) for argument in get_args(annotation))
+    if origin is not None:
+        arguments = ", ".join(_type_name(argument) for argument in get_args(annotation))
+        return f"{_type_name(origin)}[{arguments}]"
     if isinstance(annotation, type):
         if annotation.__module__ == "builtins":
             return annotation.__name__
-        return f"{annotation.__module__.split('.')[0]}.{annotation.__qualname__}"
+        module = annotation.__module__
+        if module.startswith(("anndata.", "numpy.", "pandas.")):
+            module = module.split(".", 1)[0]
+        elif module.startswith("matplotlib.axes."):
+            module = "matplotlib.axes"
+        elif module != "collections.abc":
+            module = module.split(".", 1)[0]
+        return f"{module}.{annotation.__qualname__}"
     return str(annotation).strip("'")
 
 
