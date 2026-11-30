@@ -7,12 +7,20 @@ on:
       - "docs/**"
       - ".github/workflows/docs.yml"
       - "README.md"
+      - "CHANGELOG.md"
+      - "CITATION.cff"
+      - "src/**"
+      - "tests/test_docs_api.py"
       - "pyproject.toml"
   pull_request:
     paths:
       - "docs/**"
       - ".github/workflows/docs.yml"
       - "README.md"
+      - "CHANGELOG.md"
+      - "CITATION.cff"
+      - "src/**"
+      - "tests/test_docs_api.py"
       - "pyproject.toml"
   workflow_dispatch:
 
@@ -28,8 +36,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install package and documentation example dependencies
+        run: python -m pip install -e ".[test-scanpy,plot]"
       - name: Install mdBook
         run: cargo install mdbook --version 0.5.4 --locked
+      - name: Check generated API pages
+        run: python docs/scripts/generate_api.py --check
+      - name: Check links and execute tutorial examples
+        run: python docs/scripts/check_docs.py
       - name: Build documentation
         run: mdbook build docs
       - uses: actions/upload-pages-artifact@v4

@@ -1,31 +1,21 @@
 # Installation
 
-## Install veryMADpy
-
-veryMADpy 0.1.0 is released on GitHub and is not currently published to PyPI or conda-forge. Install the tagged release with pip:
+veryMADpy requires Python 3.10 or later. The 0.1.0 release is distributed through GitHub; it is not currently published to PyPI or conda-forge.
 
 ```bash
 python -m pip install "git+https://github.com/Thokas99/veryMADpy.git@v0.1.0"
 ```
 
-The package requires Python 3.10 or later. AnnData, NumPy, and pandas are core dependencies. Scanpy is optional; install it separately to calculate QC metrics:
+Scanpy is optional. Install it separately if you want to calculate QC metrics with `scanpy.pp.calculate_qc_metrics()`:
 
 ```bash
 python -m pip install scanpy
 ```
 
-Plotting is optional. From a cloned checkout, install the `plot` extra:
+Install plotting dependencies only when using `verymadpy.pl`:
 
 ```bash
-git clone --branch v0.1.0 --depth 1 https://github.com/Thokas99/veryMADpy.git
-cd veryMADpy
-python -m pip install ".[plot]"
+python -m pip install "veryMADpy[plot] @ git+https://github.com/Thokas99/veryMADpy.git@v0.1.0"
 ```
 
-To build the documentation locally, install [mdBook](https://rust-lang.github.io/mdBook/guide/installation.html) version 0.5.4 and run:
-
-```bash
-mdbook build docs
-```
-
-The generated site is written to `docs/book/` and is not committed.
+For development from a local checkout, see [Contributing](development/contributing.md). For Scanpy versions before the `out=False` convention, pass `inplace=True` to `calculate_qc_metrics()`; veryMADpy itself accepts the generated `.obs` metrics independently of Scanpy.

@@ -1,25 +1,99 @@
 :root {
   color-scheme: light dark;
+  --vm-accent: #286c66;
+  --vm-accent-soft: #e8f2f0;
+  --vm-card-border: #d8e2e0;
+}
+
+.navy,
+.coal {
+  --vm-accent: #9bd1c8;
+  --vm-accent-soft: #253b3b;
+  --vm-card-border: #415251;
 }
 
 .content main {
-  max-width: 58rem;
+  max-width: 66rem;
+  line-height: 1.65;
 }
 
 .content main a {
-  color: #216b67;
-}
-
-.navy .content main a,
-.coal .content main a {
-  color: #8fd0c5;
+  color: var(--vm-accent);
 }
 
 .sidebar .active {
-  border-left: 2px solid #398d83;
+  border-left: 2px solid var(--vm-accent);
 }
 
 .content main img {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
+}
+
+.content main table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.content main th {
+  white-space: nowrap;
+}
+
+.content main pre {
+  border-radius: 0.35rem;
+}
+
+.content main h1,
+.content main h2,
+.content main h3 {
+  line-height: 1.3;
+}
+
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.docs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 5.25rem;
+  padding: 1rem;
+  color: inherit !important;
+  text-decoration: none;
+  background: var(--vm-accent-soft);
+  border: 1px solid var(--vm-card-border);
+  border-radius: 0.4rem;
+}
+
+.docs-card strong {
+  color: var(--vm-accent);
+}
+
+.docs-card span {
+  font-size: 0.92em;
+}
+
+.docs-card:hover {
+  border-color: var(--vm-accent);
+}
+
+.docs-card:focus-visible,
+.content main a:focus-visible {
+  outline: 2px solid var(--vm-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .docs-cards {
+    grid-template-columns: 1fr;
+  }
 }

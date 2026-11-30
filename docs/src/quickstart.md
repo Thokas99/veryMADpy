@@ -1,7 +1,8 @@
 # Quick start
 
-This example creates a small synthetic count matrix, calculates Scanpy QC metrics, flags outliers per sample, and returns a filtered copy. The count matrix has 500 genes so Scanpy's default `percent_top` settings are valid.
+Create a small count-based AnnData object and annotate mitochondrial genes:
 
+<!-- docs-run -->
 ```python
 import anndata as ad
 import numpy as np
@@ -20,14 +21,18 @@ var_names[:50] = [f"MT-GENE_{i}" for i in range(50)]
 var = pd.DataFrame(index=var_names)
 var["mt"] = var.index.str.startswith("MT-")
 adata = ad.AnnData(X=counts, obs=obs, var=var)
+```
 
+Then calculate metrics, flag candidate outliers by sample, and return a filtered copy:
+
+<!-- docs-run -->
+```python
+# Three-call QC workflow
 sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
 vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
 adata_filtered = vm.pp.filter(adata)
 ```
 
-For a real dataset, provide a Boolean `adata.var["mt"]` annotation and calculate QC metrics from count data first. veryMADpy reads the standard Scanpy columns `total_counts`, `n_genes_by_counts`, and `pct_counts_mt`; it does not transform Scanpy's precomputed `log1p_*` columns, so counts are not logged twice.
+The example uses the standard Scanpy observation columns `total_counts`, `n_genes_by_counts`, and `pct_counts_mt`. veryMADpy reads these values from `.obs`; it does not use Scanpy's precomputed `log1p_*` columns, so the default count transformations are applied once.
 
-The example was verified with Scanpy 1.13.0, which supports the `out=False` convention shown above. With the tested Scanpy 1.11.5 and 1.12.6 interfaces, use `inplace=True` instead. If any combined classifications are undefined, filtering raises by default; review those observations and select `na_policy="keep"` or `"drop"` explicitly.
-
-For existing `AnnData` or DataFrame objects, start directly at `flag_mad_outliers`. See [single-sample QC](guide/quality-control.md), [sample-aware QC](guide/sample-aware-qc.md), and [diagnostics](guide/diagnostics.md) for review steps.
+The example was checked with Scanpy 1.13.0, which supports `out=False`. For Scanpy versions whose `calculate_qc_metrics()` signature does not include `out`, use `inplace=True`. See [single-cell QC](guide/quality-control.md) for inspection and undefined classifications.

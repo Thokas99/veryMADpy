@@ -1,34 +1,50 @@
-# Methodology
+# MAD-based QC
 
-## Median absolute deviation
+veryMADpy applies established median absolute deviation (MAD) thresholds to observation-level QC metrics. A flag indicates a statistical outlier under the selected policy; it is not a biological annotation or an automatic decision to remove a cell.
 
-For finite observations \(x_1, \ldots, x_n\), the raw median absolute deviation is `median(abs(x_i - median(x)))`.
+## Estimation and thresholds
 
-With `mad_scale="scaled"`, veryMADpy multiplies raw MAD by 1.4826, the normal-consistency factor. With `mad_scale="raw"`, it uses the unscaled MAD. Thresholds are the fitted median plus or minus `n_mads` times the selected MAD on the transformed scale. The factor and both MAD values are saved with the fit.
+For valid transformed metric values \(z_1, \ldots, z_n\), veryMADpy estimates the median \(m\) and raw MAD:
 
-The default Scanpy policy uses four scaled MADs in both tails of `log1p(total_counts)` and `log1p(n_genes_by_counts)`, and in the upper tail of `pct_counts_mt`. Explicitly supplied metrics default to three MADs and two-sided flags unless their tail or `n_mads` is configured. `metrics=None` selects the opinionated default policy; it is not a universal biological cutoff.
+\[
+m = \operatorname{median}(z_i), \qquad
+\mathrm{MAD}_{\mathrm{raw}} = \operatorname{median}(|z_i - m|).
+\]
 
-For comparison, three scaled MADs are approximately 4.4478 raw MADs; five raw MADs are approximately 3.3725 scaled MADs. The Single-cell Best Practices example uses raw MADs, so its cutoff values should not be compared to scaled-MAD settings without accounting for this conversion.
+By default, it uses the normal-consistent scaled MAD:
 
-## Tail directions and fitting groups
+\[
+\mathrm{MAD}_{\mathrm{scaled}} = 1.4826\,\mathrm{MAD}_{\mathrm{raw}}.
+\]
 
-`tail="lower"` flags values below the lower threshold, `"upper"` flags values above the upper threshold, and `"both"` flags either tail. Transforms are applied before fitting and flagging. Supported transforms are `none`, `log1p`, and `log10`; thresholds are also stored in original units.
+For `n_mads = k`, the lower and upper limits are \(m-k\,\mathrm{MAD}\) and \(m+k\,\mathrm{MAD}\). Raw and scaled MAD are distinct units: three scaled MADs are approximately 4.4478 raw MADs; five raw MADs are approximately 3.3725 scaled MADs.
 
-With `batch_key=None`, one pooled fit is used. Otherwise each observed batch receives its own median, MAD, and thresholds. Empty categorical levels are skipped. No pooled fallback is performed. Unequal sample sizes do not weight one batch's fit toward another.
+## Built-in policy
 
-## Missing and degenerate data
+When `metrics=None`, veryMADpy uses the standard Scanpy metric columns below. The default is an opinionated starting policy, not a universal recommendation.
 
-- Missing metric values remain undefined. Infinite metric values are rejected with an error.
-- Missing batch labels remain undefined; they are not pooled together or assigned pooled thresholds.
-- Groups with fewer than `min_n` finite values (five by default) have undefined flags and an `insufficient_n` status.
-- All-missing groups have undefined flags and an `all_missing` status.
-- A zero MAD has undefined flags by default (`zero_mad="na"`). `zero_mad="zero"` uses the median as the active threshold; `"error"` raises an exception.
-- Combined flags use nullable Boolean OR semantics: any metric flagged `True` makes the combined result `True`; otherwise an undefined metric leaves the combined result undefined.
+| Metric | Transformation | Tail | Default cutoff |
+|---|---|---|---:|
+| `total_counts` | `log1p` | lower and upper | 4 scaled MADs |
+| `n_genes_by_counts` | `log1p` | lower and upper | 4 scaled MADs |
+| `pct_counts_mt` | none | upper | 4 scaled MADs |
 
-Filtering raises when any combined flag is undefined unless the caller explicitly chooses `na_policy="keep"` or `"drop"`. Undefined is not the same as passing QC.
+The library-size and detected-gene columns are required by the default policy. If `pct_counts_mt` is absent, veryMADpy warns and fits the two count metrics. Other percentage metrics are not included automatically. Supplying `metrics` replaces the default metric set. See [Custom QC policies](guide/custom-metrics.md) for metric-specific overrides.
+
+## Tail direction and transformation
+
+The `lower` tail flags values below the lower threshold; `upper` flags values above the upper threshold; `both` applies both checks. `none`, `log1p`, and `log10` are supported. Transformations are applied to the metric before fitting and flagging. Threshold metadata retains the fitted and inverse-transformed values for plotting and inspection.
+
+## Pooled and sample-wise fits
+
+Without `batch_key`, a single threshold is fitted across all observations. With `batch_key`, medians, MADs, and cutoffs are estimated independently for each observed batch and applied only to that batch. veryMADpy does not silently fall back to pooled thresholds for small or degenerate groups. Sample-wise fitting can reduce shifts caused by technical differences, but it can also change which observations are flagged when distributions differ biologically.
+
+## Missing and undefined classifications
+
+NaN metric values do not contribute to estimation and remain undefined when that metric cannot classify the observation. Infinite metric values are rejected. A batch label that is missing has no fitted batch threshold. Groups with fewer than `min_n` valid values (five by default), all-missing metrics, and zero-MAD distributions are diagnosed and remain undefined under the default `zero_mad="na"` policy. `zero_mad="zero"` instead uses the median as the cutoff; `zero_mad="error"` raises.
+
+Metric flags use nullable Boolean values. The combined result follows three-valued OR logic: a true metric flag makes the combined result true; it is false only when all metrics are defined and false; otherwise it remains undefined. Filtering raises on undefined classifications by default. Choose `na_policy="keep"` or `"drop"` explicitly after review.
 
 ## Interpretation and limits
 
-veryMADpy labels statistical outliers in supplied QC metrics. It does not determine whether a cell is biologically invalid. Rare cell types, activated cells, and other real populations can lie in a distribution tail. Review per-metric flags, fitted thresholds, sample distributions, and available annotations before filtering. The flag thresholds are a review aid, not a substitute for dataset-specific judgement.
-
-The general use of robust distribution-based QC thresholds is established practice, including OSCA and the Single-cell Best Practices workflow. veryMADpy implements a transparent configurable variant; it does not claim a new statistical method. See [methodological references](references.md).
+QC distributions can reflect both technical quality and genuine cell-state differences. Rare populations, large cells, or transcriptionally active cells may be flagged under a chosen policy. Inspect distributions, threshold summaries, and per-sample outcomes before filtering; use dataset-specific absolute rules where scientifically justified. MAD-based detection is a familiar robust univariate method, not a biological classifier.

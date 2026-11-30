@@ -32,6 +32,32 @@ def summarize_mad(
         One row per fitted metric and batch. Fitted counts describe the
         original fit. Current counts reflect the supplied observations.
         Flagged fractions use classified observations as the denominator.
+
+    Raises
+    ------
+    KeyError
+        If the selected run or one of its flag columns is missing.
+    TypeError
+        If stored threshold metadata has an invalid type.
+    ValueError
+        If the metadata schema version is not supported.
+
+    Notes
+    -----
+    The returned table distinguishes historical fit counts (columns ending in
+    ``_fit``) from counts on the supplied object. Combined rows report unique
+    flagged observations and, where requested, observations flagged by more
+    than one metric. This function does not modify ``data``.
+
+    See Also
+    --------
+    flag_mad_outliers : Fit thresholds and annotate observations.
+    filter : Filter using the existing combined flag.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> summary = vm.pp.summarize_mad(adata, include_combined=True)
     """
     table, metadata = fitted_run(data, key_added)
     params = metadata.get("params", {})

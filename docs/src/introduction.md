@@ -1,11 +1,39 @@
 # veryMADpy
 
-veryMADpy fits median absolute deviation (MAD) thresholds to cell-level quality-control metrics. It works with AnnData and pandas DataFrames and fits into Scanpy workflows: calculate QC metrics with Scanpy or another tool, flag candidate outliers with veryMADpy, review the results, then decide whether to filter.
+{{#include _version.md}}
 
-Flagging reads observation columns and records flags and fitted thresholds. It does not recalculate QC metrics, change expression matrices, or remove observations. Filtering is a separate operation.
+MAD-based quality control for cell-level metrics in AnnData and pandas workflows.
 
-The default Scanpy policy uses four scaled MADs in both tails of log-transformed total counts and detected genes, and four scaled MADs in the upper tail of mitochondrial percentage. This is a convenient starting policy, not a universal biological rule. Sample-aware fits, custom metrics and thresholds, summaries, and optional diagnostic plots are also available.
+veryMADpy fits transparent, pooled or sample-wise thresholds to existing QC metrics. It annotates potential outliers for review and leaves filtering decisions to you. It does not recalculate QC metrics or access expression matrices during fitting and plotting.
 
-Start with the [quick start](quickstart.md), or choose a [user guide](guide/quality-control.md). The [API reference](api.md) documents all public functions. For the statistical conventions and the limits of the four-donor PBMC comparison, see [methodology](methodology.md) and [validation](validation.md).
+## Start with three calls
 
-veryMADpy uses AnnData and Scanpy conventions where useful. It is not an official scverse package and does not claim scverse endorsement or ecosystem membership. See [scverse compatibility](compatibility.md) for the current status.
+Given an AnnData object with raw counts in `X`, a Boolean mitochondrial annotation in `var["mt"]`, and `sample_id` in `.obs`:
+
+```python
+import scanpy as sc
+import verymadpy as vm
+
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
+vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
+adata_filtered = vm.pp.filter(adata)
+```
+
+The first call calculates standard Scanpy QC columns. The second stores flags and fitted thresholds; the third returns a filtered AnnData copy. Review the optional summary before filtering when the data or policy warrants it.
+
+![QC metric distributions and fitted thresholds for four GEM-X PBMC donors.](assets/pbmc-qc-violin.svg)
+
+*An example of sample-wise fits on the four-donor PBMC validation data. Thresholds shown are from the stored fit.*
+
+<div class="docs-cards" aria-label="Documentation sections">
+  <a class="docs-card" href="installation.html"><strong>Installation</strong><span>Install veryMADpy and optional plotting dependencies.</span></a>
+  <a class="docs-card" href="quickstart.html"><strong>Tutorials</strong><span>Run QC, fit sample-wise thresholds, and review diagnostic plots.</span></a>
+  <a class="docs-card" href="api.html"><strong>API reference</strong><span>Browse preprocessing and plotting functions.</span></a>
+  <a class="docs-card" href="methodology.html"><strong>Methodology</strong><span>Review MAD conventions, policies, and limitations.</span></a>
+</div>
+
+## Project links
+
+[GitHub repository](https://github.com/Thokas99/veryMADpy) · [Releases](https://github.com/Thokas99/veryMADpy/releases) · [Cite veryMADpy](https://github.com/Thokas99/veryMADpy/blob/main/CITATION.cff)
+
+veryMADpy uses AnnData directly and follows Scanpy-style preprocessing and plotting namespaces. This describes interoperability; it is not a claim of official scverse ecosystem membership or endorsement.

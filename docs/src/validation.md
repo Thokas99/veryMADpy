@@ -1,58 +1,36 @@
 # Validation
 
-## Four-donor GEM-X PBMC evaluation
+## Four-donor GEM-X PBMC data
 
-Validation used the Cell Ranger-filtered 10x Genomics GEM-X v4 human PBMC feature-barcode matrices for four donors. The concatenated data contain 22,203 barcodes; no additional cell or gene filtering was applied before QC fitting. Donor 1 has vendor model cell-type labels; these are descriptive labels, not ground-truth cell-quality annotations. Donors 2–4 have no comparable annotations in the downloaded reports. Dataset URLs, checksums, commands, and full result tables remain in the [validation archive](https://github.com/Thokas99/veryMADpy/tree/main/docs/validation).
+The real-data evaluation used Cell Ranger-filtered 10x Genomics GEM-X v4 human PBMC feature-barcode matrices from four donors (22,203 barcodes total). No additional QC was applied before fitting. Donor 1 includes vendor model cell-type labels; donors 2–4 do not have comparable labels. Dataset URLs, preparation commands, and full result tables are available in the [validation archive](https://github.com/Thokas99/veryMADpy/tree/main/docs/validation).
 
-The current default four-scaled-MAD policy flagged 1,549 of 22,203 cells (6.98%) across the four sample-wise fits. Donor-specific combined rates ranged from 3.50% to 11.52%:
+The four-scaled-MAD default policy with sample-wise fitting flagged 1,549 cells (6.98%). Rates varied across donors:
 
-| Donor | Flagged | Retained | Flagged percentage |
+| Donor | Flagged | Retained | Flagged (%) |
 |---|---:|---:|---:|
-| 1 | 200 | 5,510 | 3.50% |
-| 2 | 690 | 5,299 | 11.52% |
-| 3 | 256 | 4,526 | 5.35% |
-| 4 | 403 | 5,319 | 7.04% |
-| Total | 1,549 | 20,654 | 6.98% |
+| 1 | 200 | 5,510 | 3.50 |
+| 2 | 690 | 5,299 | 11.52 |
+| 3 | 256 | 4,526 | 5.35 |
+| 4 | 403 | 5,319 | 7.04 |
 
-Metric-specific flags overlap. These metric counts are not additive; the combined result counts unique cells. The fitted/current observation counts and metric-level results are available as [CSV](https://github.com/Thokas99/veryMADpy/blob/main/docs/validation/tables/qc_summary.csv).
+The per-metric flags overlap; their counts are not additive. The combined count reports unique observations. The [current-policy summary table](https://github.com/Thokas99/veryMADpy/blob/main/docs/validation/tables/qc_summary.csv) and figures below use the same stored fit.
 
-![Default-policy QC violin panels with fitted thresholds, grouped by donor.](assets/pbmc-qc-violin.svg)
+![Four-donor violin plots of the default QC metrics with stored sample-wise thresholds.](assets/pbmc-qc-violin.svg)
 
-*Current default policy on the cached pre-filter observation metrics. Thresholds were fitted once; the plot uses those stored thresholds.*
+*Default policy, sample-wise fits; thresholds were fitted once and reused for plotting.*
 
-![Mutually exclusive retained, flagged, and undefined outcomes by donor.](assets/pbmc-qc-outcomes.svg)
+![Retained, flagged, and undefined outcomes by donor.](assets/pbmc-qc-outcomes.svg)
 
-*Combined outcomes for the current default policy. In this dataset, no classifications were undefined.*
+*Combined outcomes are mutually exclusive. No classifications were undefined in this dataset.*
 
-![Raincloud distributions for the three default QC metrics with stored thresholds.](assets/pbmc-qc-raincloud.svg)
+## Method comparison
 
-*Raincloud display for the same cached observations and current fitted run.*
+In a parity evaluation with equivalent three-scaled-MAD settings, Python and R `scuttle::isOutlier()` agreed on all 133,218 matched per-metric calls across pooled and donor-wise fits; the largest cutoff difference was \(5.33\times 10^{-15}\). This supports numerical implementation agreement for that matched policy. It does not validate the current four-MAD policy, which additionally flags upper-tail count and detected-gene outliers.
 
-## Numerical agreement and policy differences
+The Single-cell Best Practices comparison followed its documented raw-MAD example, including a top-20-gene fraction and an absolute mitochondrial cutoff. Those policy and convention differences mean the comparison is descriptive, not a ranking. The archived historical comparison reported 9.24% flagged for an earlier batch fit and 6.21% for the Best Practices policy; neither is the current default result.
 
-An earlier evaluation compared Python and R `scuttle::isOutlier()` using equivalent three-scaled-MAD settings: lower-tail `log1p` counts and detected genes, and upper-tail mitochondrial percentage. All 133,218 matched per-metric calls agreed across pooled and donor-wise fits; the maximum fitted cutoff difference was 5.33 × 10⁻¹⁵. That is implementation agreement under the matched policy. It does **not** validate the current default, which adds upper-tail count and detected-gene flags and uses four scaled MADs.
+The historical cell-type retention comparison used the earlier three-scaled-MAD fit. Donor 1 labels are model calls rather than ground truth, and its retention differences do not show whether flagged cells were technically poor or biologically distinct. The current default's cell-type retention has not been reevaluated.
 
-The Single-cell Best Practices comparison used its documented raw-MAD example, including a top-20-gene fraction and an additional absolute mitochondrial cutoff. Its result therefore reflects a different policy as well as different settings. These comparisons should not be read as a ranking of methods. See the archived [method comparison table](https://github.com/Thokas99/veryMADpy/blob/main/docs/validation/tables/method_agreement.csv), [R parity results](https://github.com/Thokas99/veryMADpy/tree/main/docs/validation/tables), and [published workflow](https://www.sc-best-practices.org/preprocessing-visualization/quality-control/).
+## Scope of evidence
 
-For context, the archived earlier batch fit and Best Practices workflow flagged 9.24% and 6.21% of the cells, respectively. Batch QC rates differed across samples, and donor 2 had a comparatively high rate in that earlier fit. These are descriptive results from four donors, not evidence that one threshold policy is universally preferable.
-
-The archived cell-type retention comparison used the earlier three-scaled-MAD batch fit, not the current default. It showed lower retention among Donor 1 monocyte labels than among B- and T-cell labels. Those annotations are model calls with unequal group sizes; the comparison does not establish whether a flagged cell is low quality or represents genuine biology, and the current default's cell-type retention was not reevaluated. See the [historical retention table](https://github.com/Thokas99/veryMADpy/blob/main/docs/validation/tables/cell_type_retention.csv).
-
-## Reproducibility and limits
-
-The downloaded matrices are cached locally by the validation workflow and are not included in the package distribution. The repository stores compact summaries and SVG/PDF figures. The current-policy gallery reuses QC metric columns and fitted metadata; plots do not refit thresholds. Historical comparisons retain their own recorded settings. See the [reproduction workflow](https://github.com/Thokas99/veryMADpy/tree/main/validation) and the repository's [synthetic benchmark report](https://github.com/Thokas99/veryMADpy/blob/main/benchmarks/README.md).
-
-The reported results cover four Cell Ranger-filtered PBMC donor matrices. They do not establish performance or QC suitability across other tissues, chemistries, platforms, or biological populations.
-
-## Release validation recorded for 0.1.0
-
-The release validation report recorded 40 passing tests in each supported Python/Scanpy environment and successful wheel and source-distribution builds and installation checks. This matrix predates the documentation-only signature test added for this site.
-
-| Python | Scanpy | AnnData | Tests |
-|---|---|---|---:|
-| 3.10.22 | 1.11.5 | 0.11.4 | 40 passed |
-| 3.11.18 | 1.11.5 | 0.12.19 | 40 passed |
-| 3.12.15 | 1.12.6 | 0.13.4 | 40 passed |
-| 3.13.17 | 1.13.0 | 0.13.4 | 40 passed |
-
-These are recorded release results, not a fresh matrix run for this documentation change. In the current documentation-review environment, the test suite ran on Python 3.15.1; the two Scanpy integration tests were skipped because Scanpy is not installed.
+The measurements cover four filtered PBMC donor matrices. They do not establish that a particular cutoff or retention rate is suitable for other tissues, platforms, chemistries, or biological populations. See the [reproducible validation workflow](https://github.com/Thokas99/veryMADpy/tree/main/validation) and [archived detailed report](https://github.com/Thokas99/veryMADpy/blob/main/docs/validation/pbmc-gem-x.md).

@@ -70,29 +70,64 @@ def violin(
         Observation columns, defaulting to the metrics in the stored fit.
     key_added
         Run name. None selects the default run.
-    groupby, order
-        Grouping column, defaulting to the fitted batch key, and optional
-        group order. Use None within order for a missing group label.
+    groupby
+        Grouping column, defaulting to the fitted batch key.
+    order
+        Optional group order. Use None within order for a missing group label.
     transformed
         Plot fitting units instead of the original metric units.
     inner
         Seaborn violin interior style.
     show_thresholds
         Overlay stored thresholds. Batch cutoffs require the fitted grouping.
-    palette, titles, figsize
-        Seaborn palette, optional title per metric, and figure dimensions.
+    palette
+        Seaborn palette or sequence of colors for groups.
+    titles
+        Optional title per metric.
+    figsize
+        Figure dimensions.
     ax
         One Matplotlib axes per metric, all in the same figure.
-    max_points, random_state
+    max_points
         Maximum finite values drawn per metric and group, or None to use all.
-        The seed controls sampling for display. Thresholds always use the fit.
-    show, save
-        Display the figure and optionally save it to the given file path.
+    random_state
+        Seed for display sampling. Thresholds always use the full fit.
+    show
+        Display the figure.
+    save
+        Optional output path for the figure.
 
     Returns
     -------
     tuple of matplotlib.axes.Axes or None
         One axes per metric when show is False.
+
+    Raises
+    ------
+    ImportError
+        If the optional plotting dependencies are not installed.
+    KeyError
+        If a requested metric, grouping column, or fitted run is missing.
+    ValueError
+        If the metric selection, group order, or display options are invalid.
+
+    Notes
+    -----
+    Metric values and fitted thresholds are read from the existing observation
+    table and stored fit. Thresholds are never refitted. In original units,
+    overlays use inverse-transformed stored thresholds; ``transformed=True``
+    plots and labels values in fitting units. Display subsampling controlled by
+    ``max_points`` and ``random_state`` does not affect thresholds.
+
+    See Also
+    --------
+    raincloud : Add jittered individual observations.
+    qc_summary : Compose metric distributions and combined outcomes.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> axes = vm.pl.violin(adata, groupby="sample_id", show=False)
     """
     return _distribution(
         data,
@@ -132,12 +167,71 @@ def raincloud(
     show: bool = True,
     save: str | Path | None = None,
 ) -> tuple[Axes, ...] | None:
-    """Draw half violins, boxplots, jittered observations and stored cutoffs.
+    """Draw QC distributions as half violins, boxplots, and jittered points.
 
-    Group, metric, unit, axis, and export options match violin. Density and
-    boxplots use every finite observation. max_points caps rasterized dots per
-    metric and group (None draws all points). seed controls dots and jitter.
-    Returns a tuple of axes when show is False.
+    Parameters
+    ----------
+    data
+        AnnData or DataFrame with an existing fit and its metric columns.
+    metrics
+        Observation columns, defaulting to the metrics in the stored fit.
+    key_added
+        Run name. None selects the default run.
+    groupby
+        Grouping column; defaults to the fitted batch key.
+    order
+        Optional group order. Use None for the missing group label.
+    transformed
+        Plot values in fitting units instead of original metric units.
+    show_thresholds
+        Overlay defined thresholds from the stored fit.
+    palette
+        Seaborn palette or sequence of colors for groups.
+    titles
+        Optional title for each metric panel.
+    figsize
+        Figure dimensions in inches when axes are created internally.
+    ax
+        Matplotlib axes, one per metric, belonging to the same figure.
+    max_points
+        Maximum jittered points per metric and group, or None to draw all.
+    seed
+        Random seed for reproducible point subsampling and jitter.
+    show
+        Display the figure. If False, return the axes.
+    save
+        Optional SVG, PDF, or PNG output path.
+
+    Returns
+    -------
+    tuple of matplotlib.axes.Axes or None
+        One axes per metric when ``show=False``.
+
+    Raises
+    ------
+    ImportError
+        If the optional plotting dependencies are not installed.
+    KeyError
+        If a requested metric, grouping column, or fitted run is missing.
+    ValueError
+        If the metric selection, group order, or display options are invalid.
+
+    Notes
+    -----
+    Density and boxplot statistics use every finite observation. ``max_points``
+    limits only the rasterized jittered points. Stored thresholds are not
+    refitted. Plotting reads the observation table and fit metadata without
+    changing them.
+
+    See Also
+    --------
+    violin : Plot distributions with an embedded boxplot.
+    qc_summary : Compose metric distributions and combined outcomes.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> axes = vm.pl.raincloud(adata, max_points=500, seed=1, show=False)
     """
     return _distribution(
         data,
@@ -401,17 +495,48 @@ def outlier_summary(
         from the combined flag for each batch.
     order
         Optional batch order. Use None for the missing-label group.
-    palette, figsize
-        Two colors or a Seaborn palette, and figure dimensions.
+    palette
+        Two colors or a Seaborn palette.
+    figsize
+        Figure dimensions.
     ax
         Matplotlib axes for composition.
-    show, save
-        Display the figure and optionally save it to the given file path.
+    show
+        Display the figure.
+    save
+        Optional output path for the figure.
 
     Returns
     -------
     matplotlib.axes.Axes or None
         Plot axes when show is False.
+
+    Raises
+    ------
+    ImportError
+        If the optional plotting dependencies are not installed.
+    KeyError
+        If fitted run or flag metadata is missing.
+    ValueError
+        If the requested batch order is invalid.
+
+    Notes
+    -----
+    Per-metric bars may overlap because an observation can be flagged on more
+    than one metric. ``combined_only=True`` shows mutually exclusive retained,
+    flagged, and undefined counts. Percentages use all current observations in
+    each group, including undefined classifications. The plot is built from
+    the output of :func:`verymadpy.pp.summarize_mad` and does not refit.
+
+    See Also
+    --------
+    summarize_mad : Return the underlying tidy pandas summary.
+    qc_summary : Compose metric distributions with combined outcomes.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> ax = vm.pl.outlier_summary(adata, percent=True, show=False)
     """
     plt, sns = _plot_dependencies()
     report = summarize_mad(data, key_added=key_added, include_combined=True)
@@ -488,12 +613,63 @@ def qc_summary(
     show: bool = True,
     save: str | Path | None = None,
 ) -> tuple[Figure, tuple[Axes, ...]] | None:
-    """Compose metric distributions and combined outcomes on a single figure.
+    """Compose metric distributions and combined QC outcomes in one figure.
 
-    The fitted grouping and order are shared across panels. Pass metrics to
-    select the distributions. The outcomes still describe the entire selected
-    QC run on the supplied object. With show=False return (figure, active axes)
-    in reading order, with combined outcomes last.
+    Parameters
+    ----------
+    data
+        AnnData or DataFrame with an existing fitted QC run.
+    kind
+        Distribution style: ``"violin"`` or ``"raincloud"``.
+    metrics
+        Metrics to display; defaults to those in the selected fitted run.
+    key_added
+        Run name. None selects the default run.
+    order
+        Shared order for batch groups in distribution and outcome panels.
+    palette
+        Seaborn palette or sequence of colors shared across groups.
+    figsize
+        Figure dimensions in inches.
+    transformed
+        Plot distributions in fitted transformation units.
+    show
+        Display the figure. If False, return the figure and active axes.
+    save
+        Optional SVG, PDF, or PNG output path.
+
+    Returns
+    -------
+    tuple of matplotlib.figure.Figure and tuple of matplotlib.axes.Axes, or None
+        The figure and active axes in reading order when ``show=False``; the
+        combined outcome axes are last.
+
+    Raises
+    ------
+    ImportError
+        If the optional plotting dependencies are not installed.
+    KeyError
+        If the fitted run or a requested metric is missing.
+    ValueError
+        If ``kind`` or the metric selection is invalid.
+
+    Notes
+    -----
+    Metric panels use the stored thresholds and the current observation
+    distributions. The outcome panel covers the full selected run on the
+    supplied object, even when ``metrics`` selects only some distribution
+    panels. No statistics are refit and the input is not modified.
+
+    See Also
+    --------
+    violin : Plot a metric distribution.
+    raincloud : Plot a distribution with sampled individual observations.
+    outlier_summary : Plot per-metric and combined classification counts.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> fig, axes = vm.pl.qc_summary(adata, kind="raincloud", show=False)
     """
     if kind not in ("violin", "raincloud"):
         raise ValueError("`kind` must be violin or raincloud.")

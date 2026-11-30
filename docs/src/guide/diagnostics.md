@@ -1,31 +1,58 @@
-# Summaries and plots
+# Visualization
 
-## Tabular summary
+**Objective:** inspect fitted distributions and outlier outcomes without changing the data or refitting thresholds.
 
-`vm.pp.summarize_mad()` returns a tidy pandas DataFrame. For each fitted metric and batch it reports the fitted median, raw and scaled MAD, MAD convention, thresholds, fit-time counts, current observation counts, flags, undefined classifications, flag rate, and diagnostic status. Add `include_combined=True` for unique combined counts and the number of observations flagged by multiple metrics.
+Plot functions read the existing QC metric columns and stored fit metadata. They require the optional `plot` extra. With `show=False`, they return Matplotlib handles for further composition.
 
-The columns ending in `_fit` describe the observations used to fit thresholds. `n_obs`, `flagged`, and `undefined` describe the object passed to the current summary, including after filtering. `fraction_flagged` and `flagged_pct` use classified observations as the denominator. Metric-level rows can overlap because one observation may be flagged on several metrics.
-
+<!-- docs-run -->
 ```python
-summary = vm.pp.summarize_mad(adata, include_combined=True)
-summary.to_csv("qc_summary.csv", index=False)
-summary.to_excel("qc_summary.xlsx", index=False)  # Needs openpyxl or xlsxwriter.
-summary.to_markdown(index=False)  # Needs tabulate.
+import matplotlib.pyplot as plt
+import verymadpy as vm
+
+axes = vm.pl.violin(adata, key_added="sample_qc", show=False)
+axes = vm.pl.raincloud(adata, key_added="sample_qc", max_points=500, seed=0, show=False)
+vm.pl.outlier_summary(
+    adata,
+    key_added="sample_qc",
+    percent=True,
+    combined_only=True,
+    save="outcomes.svg",
+    show=False,
+)
+fig, axes = vm.pl.qc_summary(
+    adata,
+    key_added="sample_qc",
+    kind="raincloud",
+    save="qc-review.pdf",
+    show=False,
+)
 ```
 
-## Diagnostic plots
+The violin plot limits displayed values per metric and sample by default. Raincloud density and boxplot statistics use every valid observation; `max_points` limits only the reproducibly sampled, rasterized points. Neither plot uses sampled values to estimate thresholds.
 
+`outlier_summary(percent=True)` uses all current observations in each group as the denominator, including undefined classifications. Per-metric bars can overlap. `combined_only=True` displays the mutually exclusive retained, flagged, and undefined outcomes. See [`violin`](../api/pl/violin.md), [`raincloud`](../api/pl/raincloud.md), [`outlier_summary`](../api/pl/outlier_summary.md), and [`qc_summary`](../api/pl/qc_summary.md).
+
+## Compose with Matplotlib
+
+<!-- docs-run -->
 ```python
-vm.pl.violin(adata)
-vm.pl.raincloud(adata)
-vm.pl.outlier_summary(adata, percent=True)
-vm.pl.qc_summary(adata, kind="raincloud", save="qc-review.svg", show=False)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+vm.pl.violin(
+    adata,
+    metrics=["total_counts"],
+    key_added="sample_qc",
+    ax=axes[0],
+    show=False,
+)
+vm.pl.outlier_summary(
+    adata,
+    key_added="sample_qc",
+    percent=True,
+    combined_only=True,
+    ax=axes[1],
+    show=False,
+)
+fig.savefig("qc-review.png", dpi=180)
 ```
 
-`violin()` and `raincloud()` infer metrics and, when available, grouping from the fitted run. Threshold overlays come from the stored fit; plotting does not refit thresholds. By default, the violin samples up to 2,000 values per metric and group. The raincloud uses every valid value for its density and boxplot and samples only its jittered points (up to 1,000 per metric and group). The fixed random seeds affect display sampling only.
-
-Raincloud layers use public Matplotlib APIs; PtitPrince is not a dependency. All plotting dependencies remain optional.
-
-`outlier_summary(percent=True)` uses all current observations in each group as the percentage denominator, including undefined outcomes. Metric rows may overlap. `combined_only=True` instead plots mutually exclusive retained, flagged, and undefined groups. `qc_summary()` composes one distribution panel per metric with the combined outcomes panel; the default three-metric policy uses a 2×2 layout.
-
-All plot functions accept `show` and `save`; violin, raincloud, and outlier summary also accept Matplotlib axes for external composition. `show=False` returns handles. SVG, PDF, and PNG export are supported. For externally composed figures with legends outside the axes, save with `bbox_inches="tight"`. Plotting requires `python -m pip install ".[plot]"` from a checkout.
+Figures can be exported directly with `save="figure.svg"`, `"figure.pdf"`, or `"figure.png"`. The plotting functions use Matplotlib and Seaborn without changing global plotting settings.

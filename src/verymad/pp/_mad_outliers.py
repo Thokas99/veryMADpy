@@ -185,13 +185,13 @@ def flag_mad_outliers(
     metrics
         Metric names (two-sided), or a mapping from metric to tail or settings.
         Settings may override tail, transform, n_mads, and mad_scale.
-        By default, use two-sided four-scaled-MAD rules for Scanpy count and
-        detected-gene columns, plus an optional upper-tail four-scaled-MAD
-        mitochondrial rule.
+        If omitted, use the default Scanpy QC policy: four scaled MADs in both
+        tails of ``log1p(total_counts)`` and ``log1p(n_genes_by_counts)``, plus
+        four scaled MADs in the upper tail of ``pct_counts_mt`` when present.
     n_mads
         Global distance from the median in units of the selected MAD. If
         omitted, use three MADs for explicitly selected metrics and four for
-        all metrics in the default QC policy.
+        the default QC policy. A per-metric value overrides this setting.
     transform
         Global transform or mapping from metric to transform. Supported values
         are none, log1p, and log10. None uses log1p for the two count metrics
@@ -216,7 +216,36 @@ def flag_mad_outliers(
     Returns
     -------
     AnnData, DataFrame, or None
-        Annotated copy, or None for in-place AnnData annotation.
+        With ``copy=True``, return an annotated copy. Otherwise, annotate AnnData
+        in place and return ``None``; DataFrame input always returns a copy.
+
+    Raises
+    ------
+    TypeError
+        If the input, metric values, or Boolean options have invalid types.
+    ValueError
+        If a setting is invalid or a transformation is outside its domain.
+    KeyError
+        If a required metric or batch column is missing.
+
+    Notes
+    -----
+    AnnData flags are written to ``.obs`` and fitted settings and thresholds to
+    ``.uns['verymad']``. DataFrame metadata is stored in ``.attrs``. Missing
+    metric values and observations that cannot be classified remain undefined.
+    The default policy requires ``total_counts`` and ``n_genes_by_counts``;
+    absent ``pct_counts_mt`` is omitted with a warning. Supplying ``metrics``
+    replaces the default metric set.
+
+    See Also
+    --------
+    summarize_mad : Inspect fitted thresholds and flag counts.
+    filter : Remove observations using an existing combined flag.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
     """
     if zero_mad not in {"na", "zero", "error"}:
         raise ValueError("`zero_mad` must be `na`, `zero`, or `error`.")

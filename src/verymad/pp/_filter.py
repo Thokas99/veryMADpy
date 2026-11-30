@@ -32,6 +32,33 @@ def filter(
     AnnData, pandas.DataFrame, or None
         Filtered copy, or None for an in-place operation. The selected
         run records the latest filtering counts alongside the original fit.
+
+    Raises
+    ------
+    KeyError
+        If the selected run or its combined flag is missing.
+    TypeError
+        If the combined flag is not Boolean or ``copy`` is not Boolean.
+    ValueError
+        If ``na_policy`` is invalid, classifications are undefined under
+        ``na_policy='raise'``, or backed AnnData must first be loaded into memory.
+
+    Notes
+    -----
+    AnnData filtering subsets observations and preserves the other annotated
+    data fields. The stored fit and thresholds remain unchanged; filtering
+    counts are added to the selected run. DataFrame filtering preserves row
+    order and records metadata in ``.attrs``. No thresholds are refit.
+
+    See Also
+    --------
+    flag_mad_outliers : Fit thresholds and annotate observations.
+    summarize_mad : Summarize fitted and current observation counts.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> adata_filtered = vm.pp.filter(adata, na_policy="keep")
     """
     if na_policy not in ("raise", "keep", "drop"):
         raise ValueError("`na_policy` must be raise, keep, or drop.")

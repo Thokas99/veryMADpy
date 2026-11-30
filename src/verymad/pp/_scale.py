@@ -77,6 +77,29 @@ def mad_scale(
     -------
     numpy.ndarray, pandas.Series, or pandas.DataFrame
         Scaled data in the input container type.
+
+    Raises
+    ------
+    TypeError
+        If the input is not numeric or Boolean options have invalid types.
+    ValueError
+        If the axis or scale factor is invalid, values contain infinities, or
+        a zero MAD is encountered with ``zero_mad='error'``.
+
+    Notes
+    -----
+    The default scaling factor (1.4826) converts raw MAD to the normal
+    consistency scale. Set ``constant=1`` to use raw MAD. Missing values are
+    preserved in the result. This function does not modify its input.
+
+    See Also
+    --------
+    flag_mad_outliers : Identify observations beyond fitted MAD thresholds.
+
+    Examples
+    --------
+    >>> import verymadpy as vm
+    >>> scaled = vm.pp.mad_scale(adata.obs["total_counts"])
     """
     if axis not in {0, 1}:
         raise ValueError("`axis` must be 0 or 1.")
