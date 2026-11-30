@@ -358,7 +358,7 @@ def _distribution(
                         )
                         labeled = True
         if axis.get_legend_handles_labels()[0]:
-            axis.legend(frameon=False)
+            axis.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
         axis.set_title(titles[i] if titles is not None else str(metric).replace("_", " "))
         axis.set_ylabel(f"{transform} units" if transformed else "Original units")
         axis.set_xlabel(groupby.replace("_", " ") if groupby else "")
@@ -470,10 +470,7 @@ def outlier_summary(
     ax.set_xlabel("Percent of all observations in group (%)" if percent else "Observations")
     ax.set_title("Combined QC outcomes" if combined_only else "QC flags by metric")
     ax.spines[["top", "right"]].set_visible(False)
-    if combined_only:
-        ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3)
-    else:
-        ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
     _finish(ax.figure, show, save)
     return None if show else ax
 

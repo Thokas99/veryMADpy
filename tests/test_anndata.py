@@ -1,3 +1,5 @@
+import inspect
+
 import anndata as ad
 import numpy as np
 import pandas as pd
@@ -72,7 +74,12 @@ def test_scanpy_qc_metrics_feed_verymad(tmp_path):
         var=pd.DataFrame(index=["G1", "MT-ND1", "G2", "MT-CO1", "G3", "G4"]),
     )
     adata.var["mt"] = adata.var_names.str.startswith("MT-")
-    sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True, percent_top=None)
+    qc_kwargs = {"qc_vars": ["mt"], "percent_top": None}
+    if "out" in inspect.signature(sc.pp.calculate_qc_metrics).parameters:
+        qc_kwargs["out"] = False
+    else:
+        qc_kwargs["inplace"] = True
+    sc.pp.calculate_qc_metrics(adata, **qc_kwargs)
     qc_columns = ["total_counts", "n_genes_by_counts", "pct_counts_mt"]
     assert set(qc_columns) <= set(adata.obs.columns)
     before = adata.obs[qc_columns].copy(deep=True)

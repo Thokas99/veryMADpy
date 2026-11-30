@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
 </p>
 
-veryMADpy is a small Python/scverse-native toolkit for explicit median absolute deviation (MAD) quality-control flagging and robust scaling. It is the Python sibling of [veryMAD](https://github.com/Thokas99/veryMAD) and integrates directly with AnnData and Scanpy-style QC metadata.
+veryMADpy is a lightweight Python toolkit for median absolute deviation (MAD) quality control and robust scaling. It is the Python sibling of [veryMAD](https://github.com/Thokas99/veryMAD) and works directly with AnnData and Scanpy-style QC metrics. Flagging does not remove observations; filtering is a separate, explicit call.
 
 veryMADpy calculates transparent statistical thresholds and flags observations. It never automatically removes observations or turns a statistical flag into a biological diagnosis.
 
@@ -29,16 +29,20 @@ For AnnData, QC metrics are read from `adata.obs`. Flags are written to `adata.o
 
 ## Installation
 
-veryMADpy is not on PyPI yet. Install the development version directly from GitHub:
+The **0.1.0 release** is available from GitHub and is not published on PyPI:
 
 ```bash
-python -m pip install git+https://github.com/Thokas99/veryMADpy.git
+python -m pip install "git+https://github.com/Thokas99/veryMADpy.git@v0.1.0"
 ```
 
-For the reproducible `v0.0.1` release:
+Scanpy is optional. Install it separately if you want to calculate QC metrics
+with `scanpy.pp.calculate_qc_metrics()`. Plotting is also optional. To install
+the plotting extra from the release source:
 
 ```bash
-python -m pip install "git+https://github.com/Thokas99/veryMADpy.git@v0.0.1"
+git clone --branch v0.1.0 --depth 1 https://github.com/Thokas99/veryMADpy.git
+cd veryMADpy
+python -m pip install ".[plot]"
 ```
 
 The repository/project name is `veryMADpy`; the preferred Python import namespace is `verymadpy`:
@@ -98,7 +102,8 @@ units by default and uses `transformed=True` for fitted units. Its dashed
 lines show lower cutoffs and its dotted lines show upper cutoffs. The default
 display samples at most 2,000 finite values per metric and group using a
 fixed seed. Set `max_points=None` to draw from all finite values. Threshold
-overlays always use the stored fit. For a custom grouping other than the
+overlays always use the stored fit. Legends sit at the upper-right outside
+each axes. For a custom grouping other than the
 fitted batch key, batch cutoffs are hidden because they do not correspond to
 the displayed groups. Outlier bars show flagged and undefined cells separately
 for each metric and for the combined result. In percentage mode the
@@ -109,7 +114,7 @@ import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 4), layout="constrained")
 vm.pl.violin(adata, ax=axes, show=False)
-fig.savefig("composed-qc.pdf")
+fig.savefig("composed-qc.pdf", bbox_inches="tight")
 
 kept = vm.pp.filter(adata, na_policy="keep")  # Copy. Retain undefined cells for review.
 # Alternatively subset the original explicitly.
@@ -127,7 +132,9 @@ Try the [executable PBMC vignette](docs/pbmc-vignette.md) on four verified
 10x GEM-X donor matrices. The [validation report](docs/validation/pbmc-gem-x.md)
 includes matched R scuttle comparisons, cutoff sensitivity, and figures. Its
 cached parity results cover the previous three-scaled-MAD policy, not the
-current four-scaled-MAD defaults.
+current four-scaled-MAD defaults. The four-donor comparison has vendor cell
+labels for only Donor 1, so it does not establish ground-truth QC labels for
+all donors.
 
 ## Batch-aware QC
 
@@ -417,7 +424,8 @@ On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
 ## Citation
 
-Cite veryMADpy as software using [CITATION.cff](CITATION.cff).
+Cite veryMADpy as software using [CITATION.cff](CITATION.cff), or use GitHub's
+**Cite this repository** button.
 
 ## License
 

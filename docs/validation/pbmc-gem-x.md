@@ -134,10 +134,11 @@ metric columns using the current four-scaled-MAD default policy. The method
 comparison figures and tables above retain the earlier fit settings described
 in the comparison section.
 
-The gallery reuses the existing validation cache. It reads QC columns,
-matched metric flags and fitted metadata. It never loads expression values
-or reruns the fit or the embedding. Recreate it after running the comparison
-with `MPLBACKEND=Agg python -m validation.plot_pbmc`.
+The gallery reuses cached pre-filter QC metric columns. The generator fits the
+current default policy once with `flag_mad_outliers()`; the plotting functions
+then display those stored thresholds and flags. It does not load expression
+values, recalculate QC metrics, or recompute an embedding. Recreate it with
+`MPLBACKEND=Agg python validation/plot_pbmc.py`.
 
 | Example | SVG | PDF |
 |---|---|---|

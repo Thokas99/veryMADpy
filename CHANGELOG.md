@@ -1,19 +1,44 @@
 # Changelog
 
-## [0.1.0] (unreleased)
+## [0.1.0] - 2026-11-30
 
-- Add the preferred `verymadpy.pp` namespace with legacy imports preserved.
-- Add batch-aware fits, per-metric configuration, and explicit MAD conventions.
-- Record versioned provenance and provide per-batch and combined summaries.
-- Add default Scanpy QC metrics and filtering with explicit undefined-value policies.
-- Flag low and high count, detected-gene, and mitochondrial outliers at four
-  scaled MADs by default.
-- Add optional violin and outlier summary plots.
-- Add rainclouds and compact QC panels using stored thresholds and flags.
-- Add Python 3.13 CI coverage and software citation metadata.
-- Validate the original lower-tail count/gene default on four 10x GEM-X PBMC
-  donors against matched R scuttle settings.
-- Remove the pandas in-place drop deprecation from DataFrame filtering.
+### Added
+
+- Preferred `import verymadpy as vm` namespace with `vm.pp` and `vm.pl`; the
+  legacy `verymad` import remains supported.
+- AnnData and pandas DataFrame inputs, batch-aware fitting, named QC runs, and
+  configurable per-metric tails, transforms, and MAD distances.
+- `vm.pp.filter()`, tidy threshold and flag summaries, and H5AD-compatible
+  fit provenance.
+- Optional violin, raincloud, outlier summary, and composed QC plots. Plotting
+  remains an optional dependency extra.
+- A default Scanpy-compatible QC policy using four scaled MADs: both tails for
+  `log1p(total_counts)` and `log1p(n_genes_by_counts)`, and the upper tail for
+  `pct_counts_mt`.
+- Reproducible four-donor 10x GEM-X PBMC validation assets, an executable
+  vignette, and runtime and memory benchmarks.
+- Python 3.13 CI coverage, a software citation file, and a focused roadmap.
+
+### Changed
+
+- The default `n_mads` argument is now `None`, selecting four MADs for the
+  built-in policy and retaining three MADs for explicitly selected metrics.
+  An explicit global or per-metric value still overrides the default.
+- QC plot legends use Matplotlib's native upper-right outside-axes placement.
+
+### Validation and limitations
+
+- The 10x PBMC report includes an R `scuttle::isOutlier()` numerical
+  comparison. Its cached parity counts used the earlier three-scaled-MAD,
+  lower-tail count/gene policy; they do not validate the current four-MAD,
+  two-sided defaults. See the [validation report](docs/validation/pbmc-gem-x.md).
+- Vendor cell-type labels were available for only one donor and are not
+  ground-truth cell-quality labels.
+- veryMADpy 0.1.0 is distributed from this GitHub release and is not published
+  on PyPI.
+- In-place DataFrame filtering uses pandas' private `_update_inplace()` hook
+  to preserve duplicate indices. Use `copy=True` for a portable DataFrame
+  workflow if that hook is unavailable.
 
 ## [0.0.1] - 2026-08-24
 
@@ -33,3 +58,4 @@ Initial release of the Python/scverse-native sibling of [veryMAD](https://github
 - GitHub Actions CI across supported Python versions.
 
 [0.0.1]: https://github.com/Thokas99/veryMADpy/releases/tag/v0.0.1
+[0.1.0]: https://github.com/Thokas99/veryMADpy/releases/tag/v0.1.0

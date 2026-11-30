@@ -25,6 +25,11 @@ def test_violin_thresholds_units_and_export(tmp_path, batch_key):
     axes = vm.pl.violin(result, order=order, ax=axis, show=False, save=png, max_points=2)
     assert axes == (axis,)
     assert png.read_bytes().startswith(b"\x89PNG")
+    legend = axis.get_legend()
+    assert legend is not None
+    anchor = legend.get_bbox_to_anchor().transformed(axis.transAxes.inverted())
+    assert anchor.x0 == pytest.approx(1.02)
+    assert anchor.y1 == pytest.approx(1)
     for line in axis.lines:
         if line.get_label() == "Upper cutoff":
             assert line.get_ydata()[0] == pytest.approx(report["upper_raw"].iloc[0])
@@ -49,6 +54,11 @@ def test_outlier_summary_and_degenerate_distributions(tmp_path):
     fig, axis = plt.subplots()
     assert vm.pl.outlier_summary(result, percent=True, ax=axis, show=False, save=pdf) is axis
     assert pdf.read_bytes().startswith(b"%PDF")
+    legend = axis.get_legend()
+    assert legend is not None
+    anchor = legend.get_bbox_to_anchor().transformed(axis.transAxes.inverted())
+    assert anchor.x0 == pytest.approx(1.02)
+    assert anchor.y1 == pytest.approx(1)
     assert axis.containers[0][0].get_width() == pytest.approx(100 / 6)
     assert axis.containers[1][0].get_width() == pytest.approx(100 / 6)
     assert "Combined (unique cells)" in [text.get_text() for text in axis.get_yticklabels()]
@@ -127,6 +137,12 @@ def test_qc_summary_current_counts_and_layout(tmp_path, kind):
     assert len(fig.axes) == 4
     assert [axis.get_title(loc="left") for axis in axes] == list("ABCD")
     assert path.read_bytes().startswith(b"\x89PNG")
+    for axis in axes:
+        legend = axis.get_legend()
+        assert legend is not None
+        anchor = legend.get_bbox_to_anchor().transformed(axis.transAxes.inverted())
+        assert anchor.x0 == pytest.approx(1.02)
+        assert anchor.y1 == pytest.approx(1)
     report = vm.pp.summarize_mad(frame, key_added="sample_qc", include_combined=True)
     combined = report.loc[report.status.eq("combined")].set_index("batch").loc[["B", "A"]]
     retained = combined.n_obs - combined.flagged - combined.undefined
