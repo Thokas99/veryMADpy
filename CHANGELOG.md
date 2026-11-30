@@ -18,6 +18,7 @@
 - Reproducible four-donor 10x GEM-X PBMC validation assets, an executable
   vignette, and runtime and memory benchmarks.
 - Python 3.13 CI coverage, a software citation file, and a focused roadmap.
+- Published the 0.1.0 distribution to PyPI in addition to the GitHub release.
 
 ### Changed
 
