@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.0] (unreleased)
+
+- Add the preferred `verymadpy.pp` namespace with legacy imports preserved.
+- Add batch-aware fits, per-metric configuration, and explicit MAD conventions.
+- Record versioned provenance and provide per-batch and combined summaries.
+- Add default Scanpy QC metrics and filtering with explicit undefined-value policies.
+- Flag low and high count, detected-gene, and mitochondrial outliers at four
+  scaled MADs by default.
+- Add optional violin and outlier summary plots.
+- Add rainclouds and compact QC panels using stored thresholds and flags.
+- Add Python 3.13 CI coverage and software citation metadata.
+- Validate the original lower-tail count/gene default on four 10x GEM-X PBMC
+  donors against matched R scuttle settings.
+- Remove the pandas in-place drop deprecation from DataFrame filtering.
+
 ## [0.0.1] - 2026-08-24
 
 Initial release of the Python/scverse-native sibling of [veryMAD](https://github.com/Thokas99/veryMAD).

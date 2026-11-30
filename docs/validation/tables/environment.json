@@ -1,0 +1,17 @@
+{
+  "scanpy": "1.13.0",
+  "anndata": "0.13.4",
+  "verymadpy": "0.1.0",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "seaborn": "0.13.2",
+  "umap-learn": "0.6.0",
+  "scuttle": "R version 4.6.2 (2026-10-29) | scuttle 1.22.0",
+  "scanpy_qc_signature": "(adata: 'AnnData', *, expr_type: 'str' = 'counts', var_type: 'str' = 'genes', qc_vars: 'Collection[str] | str' = (), percent_top: 'Collection[int] | None' = (50, 100, 200, 500), use: 'LayerAcc | str | None' = None, out: 'MultiAcc | str | QcMetricsOut | bool | Default' = True (sc.settings.preset='scanpy-v1' \u2013 changes in 2.0), log1p: 'bool' = True, parallel: 'bool | None' = None, layer: 'str | None' = None, use_raw: 'bool' = False, inplace: 'bool | None' = None) -> 'QcMetricsResult | None'",
+  "shape": [
+    22203,
+    38606
+  ],
+  "annotated_cells": 5710
+}

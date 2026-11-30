@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="548.39952pt" height="368.39952pt" viewBox="0 0 548.39952 368.39952" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-30T11:55:28.352479</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 368.39952
+L 548.39952 368.39952
+L 548.39952 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 188.3606 328.658695
+L 541.19952 328.658695
+L 541.19952 21.22395
+L 188.3606 21.22395
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="text_1">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="188.3606" y="344.313226" transform="rotate(-0 188.3606 344.313226)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="text_2">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="256.873012" y="344.313226" transform="rotate(-0 256.873012 344.313226)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="text_3">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="325.385423" y="344.313226" transform="rotate(-0 325.385423 344.313226)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="text_4">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="393.897835" y="344.313226" transform="rotate(-0 393.897835 344.313226)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="text_5">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="462.410247" y="344.313226" transform="rotate(-0 462.410247 344.313226)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="text_6">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="530.922658" y="344.313226" transform="rotate(-0 530.922658 344.313226)">100</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10.56px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="364.78006" y="358.662645" transform="rotate(-0 364.78006 358.662645)">Retained (% within vendor label)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="text_8">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="38.8759" transform="rotate(-0 180.0606 38.8759)">hematopoietic cell  (n=26)</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="text_9">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="62.166411" transform="rotate(-0 180.0606 62.166411)">macrophage  (n=173)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="text_10">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="85.456922" transform="rotate(-0 180.0606 85.456922)">leukocyte  (n=47)</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="text_11">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="108.747433" transform="rotate(-0 180.0606 108.747433)">lymphocyte  (n=104)</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="text_12">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="132.037566" transform="rotate(-0 180.0606 132.037566)">monocyte  (n=951)</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="text_13">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="155.328455" transform="rotate(-0 180.0606 155.328455)">mononuclear cell  (n=48)</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="text_14">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="178.618966" transform="rotate(-0 180.0606 178.618966)">T cell  (n=3,968)</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="text_15">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="201.909477" transform="rotate(-0 180.0606 201.909477)">B cell  (n=365)</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="text_16">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="225.199988" transform="rotate(-0 180.0606 225.199988)">hematopoietic precursor cell  (n=3)</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="text_17">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="248.490499" transform="rotate(-0 180.0606 248.490499)">glial cell  (n=2)</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="text_18">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="271.78101" transform="rotate(-0 180.0606 271.78101)">mast cell  (n=1)</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="text_19">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="295.071521" transform="rotate(-0 180.0606 295.071521)">myeloid leukocyte  (n=20)</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="text_20">
+      <text style="font-size: 9.68px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #262626" x="180.0606" y="318.362032" transform="rotate(-0 180.0606 318.362032)">stem cell  (n=2)</text>
+     </g>
+    </g>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mfbf8f5afa5" d="M 0 2.4
+C 0.636487 2.4 1.246992 2.147121 1.697056 1.697056
+C 2.147121 1.246992 2.4 0.636487 2.4 0
+C 2.4 -0.636487 2.147121 -1.246992 1.697056 -1.697056
+C 1.246992 -2.147121 0.636487 -2.4 0 -2.4
+C -0.636487 -2.4 -1.246992 -2.147121 -1.697056 -1.697056
+C -2.147121 -1.246992 -2.4 -0.636487 -2.4 0
+C -2.4 0.636487 -2.147121 1.246992 -1.697056 1.697056
+C -1.246992 2.147121 -0.636487 2.4 0 2.4
+z
+" style="stroke: #087e83; stroke-width: 0.8"/>
+    </defs>
+    <g clip-path="url(#pe0e7fc57f8)">
+     <use xlink:href="#mfbf8f5afa5" x="214.711528" y="35.198257" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="463.598323" y="58.488768" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="465.325668" y="81.779279" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="478.220803" y="105.06979" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="487.336949" y="128.360301" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="516.649239" y="151.650812" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="518.749964" y="174.941322" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="525.291501" y="198.231833" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="530.922658" y="221.522344" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="530.922658" y="244.812855" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="530.922658" y="268.103366" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="530.922658" y="291.393877" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+     <use xlink:href="#mfbf8f5afa5" x="530.922658" y="314.684388" style="fill: #087e83; stroke: #087e83; stroke-width: 0.8"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 188.3606 328.658695
+L 188.3606 21.22395
+" style="fill: none; stroke: #262626; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 188.3606 328.658695
+L 541.19952 328.658695
+" style="fill: none; stroke: #262626; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 10.56px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #262626" x="364.78006" y="15.22395" transform="rotate(-0 364.78006 15.22395)">Batch MAD retention in Donor 1</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe0e7fc57f8">
+   <rect x="188.3606" y="21.22395" width="352.83892" height="307.434745"/>
+  </clipPath>
+ </defs>
+</svg>

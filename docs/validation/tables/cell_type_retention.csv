@@ -1,0 +1,66 @@
+sample_id,cell_type,cells,retained,method,retained_pct
+Donor 1,B cell,365,362,Pooled MAD,99.17808219178082
+Donor 1,T cell,3968,3885,Pooled MAD,97.90826612903226
+Donor 1,glial cell,2,2,Pooled MAD,100.0
+Donor 1,hematopoietic cell,26,2,Pooled MAD,7.6923076923076925
+Donor 1,hematopoietic precursor cell,3,3,Pooled MAD,100.0
+Donor 1,leukocyte,47,46,Pooled MAD,97.87234042553192
+Donor 1,lymphocyte,104,91,Pooled MAD,87.5
+Donor 1,macrophage,173,162,Pooled MAD,93.64161849710983
+Donor 1,mast cell,1,1,Pooled MAD,100.0
+Donor 1,monocyte,951,898,Pooled MAD,94.42691903259727
+Donor 1,mononuclear cell,48,47,Pooled MAD,97.91666666666667
+Donor 1,myeloid leukocyte,20,20,Pooled MAD,100.0
+Donor 1,stem cell,2,2,Pooled MAD,100.0
+Donor 1,B cell,365,359,Batch MAD,98.35616438356165
+Donor 1,T cell,3968,3827,Batch MAD,96.44657258064517
+Donor 1,glial cell,2,2,Batch MAD,100.0
+Donor 1,hematopoietic cell,26,2,Batch MAD,7.6923076923076925
+Donor 1,hematopoietic precursor cell,3,3,Batch MAD,100.0
+Donor 1,leukocyte,47,38,Batch MAD,80.85106382978724
+Donor 1,lymphocyte,104,88,Batch MAD,84.61538461538461
+Donor 1,macrophage,173,139,Batch MAD,80.34682080924856
+Donor 1,mast cell,1,1,Batch MAD,100.0
+Donor 1,monocyte,951,830,Batch MAD,87.27655099894848
+Donor 1,mononuclear cell,48,46,Batch MAD,95.83333333333333
+Donor 1,myeloid leukocyte,20,20,Batch MAD,100.0
+Donor 1,stem cell,2,2,Batch MAD,100.0
+Donor 1,B cell,365,362,R pooled,99.17808219178082
+Donor 1,T cell,3968,3885,R pooled,97.90826612903226
+Donor 1,glial cell,2,2,R pooled,100.0
+Donor 1,hematopoietic cell,26,2,R pooled,7.6923076923076925
+Donor 1,hematopoietic precursor cell,3,3,R pooled,100.0
+Donor 1,leukocyte,47,46,R pooled,97.87234042553192
+Donor 1,lymphocyte,104,91,R pooled,87.5
+Donor 1,macrophage,173,162,R pooled,93.64161849710983
+Donor 1,mast cell,1,1,R pooled,100.0
+Donor 1,monocyte,951,898,R pooled,94.42691903259727
+Donor 1,mononuclear cell,48,47,R pooled,97.91666666666667
+Donor 1,myeloid leukocyte,20,20,R pooled,100.0
+Donor 1,stem cell,2,2,R pooled,100.0
+Donor 1,B cell,365,359,R batch,98.35616438356165
+Donor 1,T cell,3968,3827,R batch,96.44657258064517
+Donor 1,glial cell,2,2,R batch,100.0
+Donor 1,hematopoietic cell,26,2,R batch,7.6923076923076925
+Donor 1,hematopoietic precursor cell,3,3,R batch,100.0
+Donor 1,leukocyte,47,38,R batch,80.85106382978724
+Donor 1,lymphocyte,104,88,R batch,84.61538461538461
+Donor 1,macrophage,173,139,R batch,80.34682080924856
+Donor 1,mast cell,1,1,R batch,100.0
+Donor 1,monocyte,951,830,R batch,87.27655099894848
+Donor 1,mononuclear cell,48,46,R batch,95.83333333333333
+Donor 1,myeloid leukocyte,20,20,R batch,100.0
+Donor 1,stem cell,2,2,R batch,100.0
+Donor 1,B cell,365,354,Best Practices,96.98630136986301
+Donor 1,T cell,3968,3867,Best Practices,97.45463709677419
+Donor 1,glial cell,2,2,Best Practices,100.0
+Donor 1,hematopoietic cell,26,1,Best Practices,3.8461538461538463
+Donor 1,hematopoietic precursor cell,3,3,Best Practices,100.0
+Donor 1,leukocyte,47,47,Best Practices,100.0
+Donor 1,lymphocyte,104,91,Best Practices,87.5
+Donor 1,macrophage,173,148,Best Practices,85.54913294797687
+Donor 1,mast cell,1,0,Best Practices,0.0
+Donor 1,monocyte,951,900,Best Practices,94.6372239747634
+Donor 1,mononuclear cell,48,45,Best Practices,93.75
+Donor 1,myeloid leukocyte,20,18,Best Practices,90.0
+Donor 1,stem cell,2,1,Best Practices,50.0

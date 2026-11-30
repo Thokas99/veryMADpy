@@ -1,0 +1,7 @@
+mode,metric,disagreements
+pooled,total_counts,0
+pooled,n_genes_by_counts,0
+pooled,pct_counts_mt,0
+batch,total_counts,0
+batch,n_genes_by_counts,0
+batch,pct_counts_mt,0

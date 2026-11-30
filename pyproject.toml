@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "veryMADpy"
-version = "0.0.1"
+version = "0.1.0"
 description = "Explicit MAD quality-control annotation for Python and scverse"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Thomas Sirchi", email = "thomasirchi@gmail.com" }]
 keywords = ["bioinformatics", "scanpy", "anndata", "quality-control", "robust-statistics"]
 dependencies = ["numpy", "pandas", "anndata"]
@@ -18,10 +19,13 @@ Homepage = "https://github.com/Thokas99/veryMADpy"
 Repository = "https://github.com/Thokas99/veryMADpy"
 Issues = "https://github.com/Thokas99/veryMADpy/issues"
 Changelog = "https://github.com/Thokas99/veryMADpy/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/Thokas99/veryMADpy#quick-start"
+Citation = "https://github.com/Thokas99/veryMADpy/blob/main/CITATION.cff"
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff"]
 test-scanpy = ["scanpy"]
+plot = ["matplotlib>=3.6", "seaborn>=0.13"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

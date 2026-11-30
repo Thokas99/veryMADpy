@@ -53,7 +53,31 @@ def mad_scale(
     na_rm: bool = True,
     zero_mad: str = "zero",
 ) -> np.ndarray | pd.Series | pd.DataFrame:
-    """Robustly center and/or scale a numeric vector or matrix by its MAD."""
+    """Robustly center or scale a numeric vector or matrix.
+
+    Parameters
+    ----------
+    x
+        Numeric array, Series, or DataFrame.
+    axis
+        Scale columns with 0 or rows with 1. Ignored for vectors.
+    center
+        Subtract the median.
+    scale
+        Divide by the MAD multiplied by constant.
+    constant
+        Positive MAD scaling factor. Use 1 for raw MAD.
+    na_rm
+        Ignore NaNs when estimating location and spread.
+    zero_mad
+        Use zero (zero), return missing values (na), or raise (error)
+        for a slice with zero MAD.
+
+    Returns
+    -------
+    numpy.ndarray, pandas.Series, or pandas.DataFrame
+        Scaled data in the input container type.
+    """
     if axis not in {0, 1}:
         raise ValueError("`axis` must be 0 or 1.")
     if (

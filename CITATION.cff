@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use veryMADpy, please cite this software."
+title: veryMADpy
+type: software
+authors:
+  - family-names: Sirchi
+    given-names: Thomas
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/Thokas99/veryMADpy
