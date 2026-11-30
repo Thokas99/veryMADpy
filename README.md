@@ -17,17 +17,19 @@ The default policy applies four scaled MADs to both tails of log-transformed tot
 
 ## Installation
 
-Install veryMADpy from PyPI:
+Add veryMADpy to a project with uv:
 
 ```bash
-python -m pip install veryMADpy
+uv add veryMADpy
 ```
 
-Install Scanpy separately to calculate QC metrics. Install the `plot` extra only when using `vm.pl`:
+Add the plotting extra only if you use `vm.pl`:
 
 ```bash
-python -m pip install "veryMADpy[plot]"
+uv add "veryMADpy[plot]"
 ```
+
+Add Scanpy separately if you need it to calculate QC metrics (`uv add scanpy`; with pip, use `python -m pip install scanpy`). For pip, install the package with `python -m pip install veryMADpy`, optionally adding the `plot` extra.
 
 ## Quick start
 
