@@ -70,3 +70,24 @@
     min-width: 14rem;
   }
 }
+
+/* Hex logo: slightly larger in the header, with a thin light edge on the dark scheme so the
+   dark hexagon does not dissolve into the page. */
+.md-header__button.md-logo img {
+  height: 1.75rem;
+  width: auto;
+}
+[data-md-color-scheme="slate"] img[src$="veryMADpy-hex.svg"] {
+  filter: drop-shadow(0 0 0.5px #8fd0c5) drop-shadow(0 0 0.5px #8fd0c5);
+}
+
+/* Home page: the logo floats beside the intro on wide screens and centres above it on narrow
+   ones, where a float would squeeze the text into a sliver. */
+@media (max-width: 44.9375em) {
+  .md-typeset img[src$="veryMADpy-hex.svg"][align="right"] {
+    float: none;
+    display: block;
+    margin: 0 auto 1rem;
+    width: 7rem;
+  }
+}

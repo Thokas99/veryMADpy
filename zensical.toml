@@ -57,9 +57,14 @@ nav = [
 ]
 
 [project.markdown_extensions]
-pymdownx.arithmatex.generic = true
+[project.markdown_extensions.attr_list]
+
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true
 
 [project.theme]
+logo = "assets/veryMADpy-hex.svg"
+favicon = "assets/veryMADpy-hex.svg"
 features = [
   "content.action.edit",
   "content.code.copy",

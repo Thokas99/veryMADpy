@@ -1,5 +1,7 @@
 # veryMADpy
 
+![veryMADpy hex logo](assets/veryMADpy-hex.svg){ align=right width=130 }
+
 Version 0.2.0
 
 MAD-based quality control for cell-level metrics in AnnData and pandas workflows.

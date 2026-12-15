@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://thokas99.github.io/veryMADpy/assets/veryMADpy-hex.svg" alt="veryMADpy hex logo: cells in a beeswarm between MAD thresholds, outliers in red" width="150">
+</p>
+
 # veryMADpy
 
 MAD-based quality control for cell-level metrics in AnnData and pandas, designed for Scanpy workflows.

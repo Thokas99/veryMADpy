@@ -15,6 +15,8 @@
 - `generate_api.py` writes the API navigation into `zensical.toml`, and
   `check_docs.py` verifies that every page is in it. The docs workflow builds
   with `zensical build --clean` and no longer needs a Rust toolchain.
+- New hex logo (`icon/veryMADpy-hex.svg`): the documentation header logo and favicon, a
+  floating mark on the home page that centres on narrow screens, and the README header.
 - The methodology formulas now render (MathJax, loaded from unpkg.com). Wide API
   tables keep parameter names whole and scroll on narrow screens, plots are dimmed
   slightly in dark mode, and prose wraps with fewer one-word last lines.
