@@ -1,14 +1,44 @@
+# Python environments and caches
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# Test and coverage output
 .coverage
+.coverage.*
 htmlcov/
+
+# Build and packaging output
 *.egg-info/
 build/
 dist/
-/docs/book/
-.DS_Store
 
+# Documentation build
+/docs/book/
+
+# Downloaded validation data
 .validation-cache/
+
+# Local secrets
+.env
+.env.*
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local tooling state and generated snapshots (not source)
+.codegraph/
+.gitnexus/
+.nanolize/
+.claude/settings.local.json
+.claude/worktrees/
+repomix-output.xml
