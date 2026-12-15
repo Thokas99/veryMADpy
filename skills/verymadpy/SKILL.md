@@ -35,7 +35,7 @@ Review the summary before filtering. Flags are candidates for review, not verdic
 - `pp.flag_mad_outliers(data, metrics=None, n_mads=None, transform=None, batch_key=None, min_n=5, zero_mad="na", mad_scale="scaled", key_added=None, overwrite=False, copy=False)`
   - Default policy: 4 scaled MADs, both tails of `log1p(total_counts)` and `log1p(n_genes_by_counts)`, upper tail of `pct_counts_mt` (warns and skips it if absent).
   - Writes `<metric>_mad_outlier` and a combined `mad_outlier` column to `.obs`, and the fit to `adata.uns["verymad"]`. For a DataFrame, pass `copy=True` and use the returned frame.
-  - Passing `metrics` **replaces** the default set. Per-metric settings override the global `n_mads`/`transform`.
+  - Passing `metrics` **replaces** the default set, and with it the defaults: omitted `n_mads` becomes **3** (not 4) and omitted `transform` is `none`, so set `transform="log1p"` on count metrics yourself and state the MAD count you used. Per-metric settings override the global `n_mads`/`transform`.
 - `pp.summarize_mad(data, key_added=None, include_combined=False)` returns the fitted median, MAD, cutoffs and flagged/undefined counts per batch and metric.
 - `pp.filter(data, key_added=None, na_policy="raise", copy=True)` uses the **stored** combined flag; it never refits. The default `na_policy="raise"` stops undefined cells from silently passing QC; choose `"keep"` or `"drop"` deliberately.
 - `pp.mad_scale(x, axis=0, center=True, scale=True, constant=1.4826, na_rm=True, zero_mad="zero")` is a robust scaler for arrays, Series and DataFrames, independent of the QC workflow.

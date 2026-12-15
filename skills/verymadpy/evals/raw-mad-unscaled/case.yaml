@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: raw-mad-unscaled
+expected_outcome: |
+  Uses mad_scale raw with n_mads 3: 46 cells flagged. Using the default scaled MAD would give 21.
+context:
+  scaffold_script: place-files.sh

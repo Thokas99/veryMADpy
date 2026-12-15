@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: keep-undefined-cells
+expected_outcome: |
+  Undefined cells are kept explicitly (na_policy keep): 13 removed, 387 retained, 25 undefined. A run that drops undefined cells would retain 362.
+context:
+  scaffold_script: place-files.sh

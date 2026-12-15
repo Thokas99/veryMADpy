@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: sample-wise-flagging
+expected_outcome: |
+  Thresholds are fitted per sample (not pooled): S1 16, S2 18, S3 17 flagged, 51 in total (pooled fitting would give 29). thresholds.csv covers all three samples.
+context:
+  scaffold_script: place-files.sh
