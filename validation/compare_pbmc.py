@@ -3,7 +3,6 @@
 import argparse
 import itertools
 import json
-import subprocess
 from importlib.metadata import version
 from inspect import signature
 from pathlib import Path
@@ -17,7 +16,7 @@ from pbmc import CACHE, METRICS, SAMPLES, prepare
 
 import verymadpy as vm
 
-METHODS = ("Pooled MAD", "Batch MAD", "R pooled", "R batch", "Best Practices")
+METHODS = ("Pooled MAD", "Batch MAD", "Best Practices")
 TEAL = "#087e83"
 GRAY = "#c6cbd1"
 RUST = "#a4493d"
@@ -65,73 +64,6 @@ def best_practices(obs):
             )
         flags[metric] = flag
     return flags, pd.DataFrame(thresholds)
-
-
-def compare_scuttle(obs, summaries, cache, output):
-    # Write the same binary float values used by the Python fit, including float32 Scanpy metrics.
-    r_input = obs[list(METRICS)].astype(float).assign(sample_id=obs["sample_id"])
-    r_input.to_csv(cache / "r-input.csv", index_label="cell_id", float_format="%.17g")
-    result = subprocess.run(
-        [
-            "Rscript",
-            str(Path(__file__).with_name("scuttle.R")),
-            str(cache / "r-input.csv"),
-            str(cache / "r-flags.csv"),
-            str(cache / "r-thresholds.csv"),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    raw = pd.read_csv(cache / "r-flags.csv", index_col="cell_id")
-    if not raw.index.equals(obs.index):
-        raise ValueError("scuttle returned unexpected cell IDs or ordering.")
-    flags, rows = {}, []
-    for mode, key in (("pooled", "pooled"), ("batch", None)):
-        prefix = f"{key}_" if key else ""
-        names = [f"{prefix}{m}" if key else f"{m}_mad_outlier" for m in METRICS]
-        r_names = [f"{mode}_{m}" for m in METRICS]
-        r_flags = raw[r_names].astype("boolean")
-        flags[mode] = r_flags.any(axis=1, skipna=False)
-        for metric, left, right in zip(METRICS, names, r_names):
-            vm_flags = obs[left].astype("boolean")
-            equal = (vm_flags.eq(r_flags[right])).fillna(False) | (
-                vm_flags.isna() & r_flags[right].isna()
-            )
-            rows.append({"mode": mode, "metric": metric, "disagreements": int((~equal).sum())})
-    parity = pd.DataFrame(rows)
-    parity.to_csv(output / "r_flag_parity.csv", index=False)
-    thresholds = pd.read_csv(cache / "r-thresholds.csv")
-    expected = pd.concat(
-        [
-            report.assign(
-                mode=mode,
-                sample_id=report.get("batch", "Pooled"),
-                python_cutoff=report["lower"].fillna(report["upper"]),
-            )[["mode", "metric", "sample_id", "python_cutoff"]]
-            for mode, report in summaries.items()
-        ],
-        ignore_index=True,
-    )
-    parity_thresholds = expected.merge(
-        thresholds,
-        on=["mode", "metric", "sample_id"],
-        validate="one_to_one",
-        how="outer",
-        indicator=True,
-    )
-    if not parity_thresholds["_merge"].eq("both").all():
-        raise ValueError("R and Python threshold groups differ.")
-    parity_thresholds = parity_thresholds.drop(columns="_merge")
-    parity_thresholds["absolute_error"] = (
-        parity_thresholds["python_cutoff"] - parity_thresholds["cutoff"]
-    ).abs()
-    parity_thresholds.to_csv(output / "r_threshold_parity.csv", index=False)
-    if parity["disagreements"].any() or not np.allclose(
-        parity_thresholds["python_cutoff"], parity_thresholds["cutoff"], atol=1e-12, rtol=0
-    ):
-        raise ValueError("Equivalent scuttle and veryMADpy settings disagree.")
-    return flags, result.stdout.strip()
 
 
 def embedding(data, cache):
@@ -336,7 +268,6 @@ def main():
     }
     for mode, table in summaries.items():
         table.to_csv(output / f"{mode}_thresholds.csv", index=False)
-    r_calls, r_version = compare_scuttle(obs, summaries, cache, output)
     bp_flags, bp_thresholds = best_practices(obs)
     bp_thresholds.to_csv(output / "best_practices_thresholds.csv", index=False)
     calls = pd.DataFrame(
@@ -346,8 +277,6 @@ def main():
                 [
                     obs["pooled"],
                     obs["mad_outlier"],
-                    r_calls["pooled"],
-                    r_calls["batch"],
                     bp_flags.any(axis=1),
                 ],
             )
@@ -468,7 +397,6 @@ def main():
                         "umap-learn",
                     )
                 },
-                "scuttle": r_version,
                 "scanpy_qc_signature": qc_signature,
                 "shape": list(data.shape),
                 "annotated_cells": int(obs["cell_type"].notna().sum()) if "cell_type" in obs else 0,

@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Removed the live R dependency from tests and validation scripts. Numerical
+  parity with the R veryMAD reference is checked against frozen fixtures
+  (`tests/data/golden_parity.json`). The recorded R scuttle comparison in the
+  PBMC report is kept as a frozen historical result.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

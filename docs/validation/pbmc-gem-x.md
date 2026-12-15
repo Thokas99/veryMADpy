@@ -1,7 +1,10 @@
 # Real-data validation on four GEM-X PBMC donors
 
 On the four 10x filtered matrices, veryMADpy agreed with R scuttle for
-every metric flag under equivalent settings. Pooling changed which cells
+every metric flag under equivalent settings. That R comparison is a recorded
+result from scuttle 1.22.0: the shipped code no longer runs R, so the R
+tables and the R rows of the method-agreement figure are frozen artifacts.
+The executable R reference is the frozen fixture `tests/data/golden_parity.json`. Pooling changed which cells
 were flagged, and the Single-cell Best Practices policy flagged a different
 subset under its published raw-MAD and mitochondrial rules.
 
@@ -115,7 +118,7 @@ violins reuse the original batch thresholds.
 ## Reproduce
 
 Install the package with plotting extras and Scanpy 1.13. The comparison
-also needs R and Bioconductor scuttle. The download cache, per-cell
+no longer needs R. The download cache, per-cell
 comparisons, filtered H5AD and embedding are kept under `.validation-cache/`.
 The repository holds the scripts and compact summaries.
 

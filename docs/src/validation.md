@@ -25,7 +25,7 @@ The per-metric flags overlap; their counts are not additive. The combined count 
 
 ## Method comparison
 
-In a parity evaluation with equivalent three-scaled-MAD settings, Python and R `scuttle::isOutlier()` agreed on all 133,218 matched per-metric calls across pooled and donor-wise fits; the largest cutoff difference was \(5.33\times 10^{-15}\). This supports numerical implementation agreement for that matched policy. It does not validate the current four-MAD policy, which additionally flags upper-tail count and detected-gene outliers.
+In a recorded parity evaluation (R scuttle 1.22.0; no R is needed at test or run time, and the executable reference is the frozen fixture `tests/data/golden_parity.json`) with equivalent three-scaled-MAD settings, Python and R `scuttle::isOutlier()` agreed on all 133,218 matched per-metric calls across pooled and donor-wise fits; the largest cutoff difference was \(5.33\times 10^{-15}\). This supports numerical implementation agreement for that matched policy. It does not validate the current four-MAD policy, which additionally flags upper-tail count and detected-gene outliers.
 
 The Single-cell Best Practices comparison followed its documented raw-MAD example, including a top-20-gene fraction and an absolute mitochondrial cutoff. Those policy and convention differences mean the comparison is descriptive, not a ranking. The archived historical comparison reported 9.24% flagged for an earlier batch fit and 6.21% for the Best Practices policy; neither is the current default result.
 

@@ -6,13 +6,15 @@ and guard against regressions; they are not independent of it.
 """
 
 import json
+import warnings
 from pathlib import Path
 
+import anndata as ad
 import numpy as np
+import pandas as pd
 import pytest
-from test_r_parity import _assert_r_python_qc, _python_qc
 
-from verymad.pp import mad_scale
+from verymad.pp import flag_mad_outliers, mad_scale
 
 GOLDEN = json.loads((Path(__file__).parent / "data" / "golden_parity.json").read_text())
 BASE = [1.0, 2.0, 3.0, 4.0, 20.0]
@@ -29,6 +31,49 @@ R_CASES = {
     "zero_zero": ([1.0, 2.0, 2.0, 2.0, 3.0], "both", "none", 5, "zero"),
     "zero_error": ([1.0, 2.0, 2.0, 2.0, 3.0], "both", "none", 5, "error"),
 }
+
+
+def _python_qc(values, direction, transform="none", min_n=5, zero_mad="na") -> list[str]:
+    adata = ad.AnnData(
+        np.ones((len(values), 1)),
+        obs=pd.DataFrame({"x": values}, index=[f"cell{i}" for i in range(len(values))]),
+    )
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            flag_mad_outliers(
+                adata,
+                metrics={"x": direction},
+                transform=transform,
+                min_n=min_n,
+                zero_mad=zero_mad,
+            )
+    except ValueError:
+        return ["ERROR"]
+    threshold = adata.uns["verymad"]["thresholds"]
+    fields = ["median", "mad", "lower", "upper", "lower_raw", "upper_raw"]
+    formatted = [
+        "NA" if pd.isna(threshold[field][0]) else format(float(threshold[field][0]), ".17g")
+        for field in fields
+    ]
+    flags = [
+        "NA" if pd.isna(value) else "TRUE" if bool(value) else "FALSE"
+        for value in adata.obs["x_mad_outlier"].array
+    ]
+    return ["OK", *formatted, threshold["status"][0], ",".join(flags)]
+
+
+def _assert_r_python_qc(reference, observed):
+    assert reference[0] == observed[0]
+    if reference[0] == "ERROR":
+        return
+    assert reference[-2:] == observed[-2:]
+    for expected, value in zip(reference[1:-2], observed[1:-2]):
+        if expected == "NA":
+            assert value == "NA"
+        else:
+            assert value != "NA"
+            np.testing.assert_allclose(float(value), float(expected), rtol=1e-12, atol=1e-12)
 
 
 def _floats(values):
@@ -68,3 +113,14 @@ def test_seeded_scale_matches_original_implementation(axis):
     np.testing.assert_allclose(
         mad_scale(matrix, axis=axis).ravel(), expected, rtol=1e-12, atol=1e-12, equal_nan=True
     )
+
+
+def test_infinities_are_rejected_but_nan_is_missing():
+    with pytest.raises(ValueError, match="non-finite"):
+        flag_mad_outliers(pd.DataFrame({"x": [1, 2, 3, 4, np.inf]}), metrics={"x": "upper"})
+    with pytest.raises(ValueError, match="non-finite"):
+        flag_mad_outliers(pd.DataFrame({"x": [1, 2, 3, 4, -np.inf]}), metrics={"x": "upper"})
+    result = flag_mad_outliers(
+        pd.DataFrame({"x": [1, 2, 3, 4, np.nan]}), metrics={"x": "upper"}, min_n=4
+    )
+    assert pd.isna(result.loc[4, "x_mad_outlier"])
