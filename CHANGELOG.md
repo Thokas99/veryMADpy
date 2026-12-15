@@ -2,12 +2,75 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+This release simplifies the internals, makes the test suite independent of R,
+and extends the documentation. The public API, numerical results and rendered
+plots are unchanged: outputs were compared bit-for-bit (flags, thresholds,
+summaries, `mad_scale`) and pixel-for-pixel (all four plot functions) against
+0.1.0 on the four-donor PBMC data (22,203 cells) and on seeded synthetic data.
+
+### Added
+
+- **Plot galleries.** Every plotting reference page (`qc_summary`, `violin`,
+  `raincloud`, `outlier_summary`) now has a Gallery with a caption, the exact
+  call and the rendered figure for each case: default view, fitting units,
+  single metric, percent view and combined outcomes. The Visualization tutorial
+  shows one figure per function. Figures are generated from seeded data by
+  `docs/scripts/plot_examples.py`, and `generate_api.py --check` keeps the
+  galleries current.
+- **Agent skill.** `skills/verymadpy` teaches coding agents to use veryMADpy
+  correctly: setup, the three-call workflow, every public signature, custom
+  policies, and the choices that change results (pooled vs sample-wise fitting,
+  scaled vs raw MAD, undefined cells and `na_policy`). Install with
+  `npx skills add Thokas99/veryMADpy --skill verymadpy`. Four runnable eval
+  cases live in `skills/verymadpy/evals/`.
+- **Frozen numerical parity tests** (`tests/test_golden_parity.py`, 28 cases,
+  `rtol=1e-12`): 20 cases from the R veryMAD reference
+  (`Thokas99/veryMAD` @ `4fdc084`, v0.7.0) plus seeded regression values from
+  0.1.0. The provenance is stored in `tests/data/golden_parity.json`.
+- Package classifiers, keywords and `date-released` in `CITATION.cff`.
+- Repository health files: `CONTRIBUTING.md`, `SECURITY.md`, issue forms, a pull
+  request template and Dependabot for GitHub Actions and pip.
+
 ### Changed
 
-- Removed the live R dependency from tests and validation scripts. Numerical
-  parity with the R veryMAD reference is checked against frozen fixtures
-  (`tests/data/golden_parity.json`). The recorded R scuttle comparison in the
-  PBMC report is kept as a frozen historical result.
+- **Internals consolidated** with no public change: the private modules
+  `_groups`, `_run`, `_utils`, `pp/_filter`, `pp/_mad_outliers`, `pp/_scale` and
+  `pp/_summary` are now `_fit`, `_results`, `_scale` and `_shared`, with the
+  plotting code flattened. Source shrinks from 1,738 to 1,320 lines.
+  `verymad.pp._mad_outliers` remains as a thin private view for the original
+  private-helper tests.
+- **Faster fitting.** Median best-of-five fit time on the PBMC data drops from
+  132 ms to 48 ms pooled and from 57 ms to 50 ms per donor, and on 200,000
+  synthetic cells from 37 ms to 15 ms. Peak Python allocation is unchanged;
+  `mad_scale` timing is unchanged within noise.
+- **R is no longer needed for anything.** Removed the live R parity test and
+  `validation/scuttle.R`, and the scuttle step of `validation/compare_pbmc.py`.
+  Numerical parity with R is checked against the frozen fixtures above. The
+  recorded scuttle 1.22.0 comparison in the PBMC validation report is kept as a
+  historical result and documented as such.
+- **Documentation theme** restyled on mdBook's variables: grotesk headings, a
+  serif body, mono code and figures, square ruled tables, one teal accent that
+  matches the plots, and a shared palette across all five mdBook themes. Text
+  contrast is at least 4.9:1 on every theme. Prose now uses mdBook's default
+  measure, and the introduction's duplicate card block was removed.
+- Documentation and validation scripts use the current Scanpy API
+  (`calculate_qc_metrics(..., inplace=True)`) in place of the removed
+  `out=False`, and the README and docs no longer carry version-specific caveats.
+- `.gitignore` expanded for caches, environments and local tool state.
+- The roadmap reflects the current state (PyPI is published; Pages is deployed).
+
+### Fixed
+
+- Ruff lint and format findings on the rewritten sources and scripts.
+
+### Removed
+
+- Live R dependency in tests and validation tooling (see above). The frozen
+  R-reference fixtures and their provenance are retained.
+- Four redundant `tests/test_nanolize_recovered_*.py` files: all 14 tests were
+  syntax-tree-identical to tests that remain. The suite is 67 tests.
 
 ## [0.1.0] - 2026-11-30
 
@@ -66,4 +129,8 @@ Initial release of the Python/scverse-native sibling of [veryMAD](https://github
 - GitHub Actions CI across supported Python versions.
 
 [0.0.1]: https://github.com/Thokas99/veryMADpy/releases/tag/v0.0.1
+[0.1.0]: https://github.com/Thokas99/veryMADpy/releases/tag/v0.1.0
+
+[Unreleased]: https://github.com/Thokas99/veryMADpy/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Thokas99/veryMADpy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Thokas99/veryMADpy/releases/tag/v0.1.0

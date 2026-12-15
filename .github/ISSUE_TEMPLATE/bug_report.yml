@@ -1,0 +1,25 @@
+name: Bug report
+description: Something gives a wrong, surprising or failing result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproducible example
+      description: Python code that fails, ideally on a small synthetic DataFrame or AnnData.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `python -c "import verymadpy, numpy, pandas, anndata; print(verymadpy.__version__, numpy.__version__, pandas.__version__, anndata.__version__)"`, plus Python and OS.
+    validations:
+      required: true

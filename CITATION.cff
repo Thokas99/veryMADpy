@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Sirchi
     given-names: Thomas
-version: 0.1.0
+version: 0.2.0
+date-released: 2026-12-15
 license: MIT
 repository-code: https://github.com/Thokas99/veryMADpy
