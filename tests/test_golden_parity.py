@@ -103,7 +103,9 @@ def test_frozen_r_scale_parity():
 def test_seeded_qc_matches_original_implementation(name):
     _, transform, direction = name.split("_", 2)
     values = _floats(GOLDEN["python_original"]["values"])
-    _assert_r_python_qc(GOLDEN["python_original"]["qc"][name], _python_qc(list(values), direction, transform))
+    _assert_r_python_qc(
+        GOLDEN["python_original"]["qc"][name], _python_qc(list(values), direction, transform)
+    )
 
 
 @pytest.mark.parametrize("axis", [0, 1])

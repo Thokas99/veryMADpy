@@ -28,11 +28,11 @@ Then calculate metrics, flag candidate outliers by sample, and return a filtered
 <!-- docs-run -->
 ```python
 # Three-call QC workflow
-sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)
 vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
 adata_filtered = vm.pp.filter(adata)
 ```
 
 The example uses the standard Scanpy observation columns `total_counts`, `n_genes_by_counts`, and `pct_counts_mt`. veryMADpy reads these values from `.obs`; it does not use Scanpy's precomputed `log1p_*` columns, so the default count transformations are applied once.
 
-The example was checked with Scanpy 1.13.0, which supports `out=False`. For Scanpy versions whose `calculate_qc_metrics()` signature does not include `out`, use `inplace=True`. See [single-cell QC](guide/quality-control.md) for inspection and undefined classifications.
+The example was checked with Scanpy 1.12.6; `inplace=True` writes the QC columns to `.obs`. See [single-cell QC](guide/quality-control.md) for inspection and undefined classifications.

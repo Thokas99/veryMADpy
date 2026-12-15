@@ -21,8 +21,8 @@ __all__ = ["outlier_summary", "qc_summary", "raincloud", "violin"]
 
 def dependencies():
     try:
-        from matplotlib import pyplot
         import seaborn
+        from matplotlib import pyplot
     except ImportError as exc:
         raise ImportError("Install veryMADpy[plot] to use vm.pl.") from exc
     return pyplot, seaborn
@@ -56,7 +56,11 @@ def metric_names(run, metrics):
         if metrics is None:
             metrics = dict.fromkeys(run["thresholds"].get("metric", []))
     names = [metrics] if isinstance(metrics, str) else list(metrics)
-    if not names or any(not isinstance(name, str) for name in names) or len(set(names)) != len(names):
+    if (
+        not names
+        or any(not isinstance(name, str) for name in names)
+        or len(set(names)) != len(names)
+    ):
         raise ValueError("Supply one or more distinct metric column names.")
     return names
 
@@ -66,7 +70,9 @@ def legend(axis):
 
 
 def sample(values, cap, rng):
-    return rng.choice(values, cap, replace=False) if cap is not None and len(values) > cap else values
+    return (
+        rng.choice(values, cap, replace=False) if cap is not None and len(values) > cap else values
+    )
 
 
 def cloud(axis, values, slot, color, cap, rng):
@@ -75,17 +81,33 @@ def cloud(axis, values, slot, color, cap, rng):
     low, high = values.min(), values.max()
     if high > low:
         violin = axis.violinplot(values, positions=[slot], widths=0.82, showextrema=False)
-        body, = violin["bodies"]
+        (body,) = violin["bodies"]
         body.set(facecolor=color, alpha=0.65)
-        body.set_clip_path(Rectangle((slot - 0.42, low), 0.42, high - low, transform=axis.transData))
+        body.set_clip_path(
+            Rectangle((slot - 0.42, low), 0.42, high - low, transform=axis.transData)
+        )
     axis.boxplot(
-        values, positions=[slot + 0.06], widths=0.10, showfliers=False, manage_ticks=False,
-        patch_artist=True, boxprops={"facecolor": "white"}, medianprops={"color": "#25303b"},
+        values,
+        positions=[slot + 0.06],
+        widths=0.10,
+        showfliers=False,
+        manage_ticks=False,
+        patch_artist=True,
+        boxprops={"facecolor": "white"},
+        medianprops={"color": "#25303b"},
     )
     dots = sample(values, cap, rng)
     jitter = rng.uniform(0.15, 0.36, size=len(dots))
-    axis.scatter(jitter + slot, dots, s=5, color=color, alpha=0.48, linewidths=0,
-                 rasterized=True, label="_observations")
+    axis.scatter(
+        jitter + slot,
+        dots,
+        s=5,
+        color=color,
+        alpha=0.48,
+        linewidths=0,
+        rasterized=True,
+        label="_observations",
+    )
 
 
 def cutoffs(axis, rows, slots, batched, transformed):
@@ -102,13 +124,37 @@ def cutoffs(axis, rows, slots, batched, transformed):
             group = row["batch"]
             position = slots.get(None if pd.isna(group) else group)
             if position is not None:
-                axis.plot([position - 0.38, position + 0.38], [value] * 2,
-                          label=label, linewidth=2, linestyle=style, color=color)
+                axis.plot(
+                    [position - 0.38, position + 0.38],
+                    [value] * 2,
+                    label=label,
+                    linewidth=2,
+                    linestyle=style,
+                    color=color,
+                )
                 label = None
 
 
-def distribution(data, metrics, key_added, groupby, order, transformed, inner, show_thresholds,
-                 palette, titles, figsize, ax, max_points, seed, show, save, *, rain=False):
+def distribution(
+    data,
+    metrics,
+    key_added,
+    groupby,
+    order,
+    transformed,
+    inner,
+    show_thresholds,
+    palette,
+    titles,
+    figsize,
+    ax,
+    max_points,
+    seed,
+    show,
+    save,
+    *,
+    rain=False,
+):
     plt, sns = dependencies()
     table, run = fitted_run(data, key_added)
     params = run.get("params", {})
@@ -118,17 +164,27 @@ def distribution(data, metrics, key_added, groupby, order, transformed, inner, s
     report = summarize_mad(data, key_added=key_added) if show_thresholds else pd.DataFrame()
     if titles is not None and len(titles) != len(names):
         raise ValueError("Supply one title per metric.")
-    if max_points is not None and (type(max_points) is bool or not isinstance(max_points, int) or max_points < 1):
+    if max_points is not None and (
+        type(max_points) is bool or not isinstance(max_points, int) or max_points < 1
+    ):
         raise ValueError("`max_points` must be a positive integer or None.")
     groups = groups_for(table, groupby, plotting=True)
     order = group_order(groups, order, "group")
     if show_thresholds and batch is not None and batch != groupby:
-        warnings.warn("Batch thresholds are hidden because groupby differs from the fitted batch key.",
-                      UserWarning, stacklevel=3)
+        warnings.warn(
+            "Batch thresholds are hidden because groupby differs from the fitted batch key.",
+            UserWarning,
+            stacklevel=3,
+        )
         show_thresholds = False
     if ax is None:
-        figure, grid = plt.subplots(1, len(names), squeeze=False, layout="constrained",
-                                    figsize=figsize or (3.8 * len(names), 4))
+        figure, grid = plt.subplots(
+            1,
+            len(names),
+            squeeze=False,
+            layout="constrained",
+            figsize=figsize or (3.8 * len(names), 4),
+        )
         axes = tuple(grid.flat)
     else:
         axes = tuple(np.asarray(ax, dtype=object).flat)
@@ -157,19 +213,36 @@ def distribution(data, metrics, key_added, groupby, order, transformed, inner, s
                 if rain:
                     cloud(axis, subset, slot, colors[slot], max_points, rng)
         if not chunks:
-            axis.text(0.5, 0.5, "No finite values", ha="center", va="center", transform=axis.transAxes)
+            axis.text(
+                0.5, 0.5, "No finite values", ha="center", va="center", transform=axis.transAxes
+            )
         elif not rain:
             slots_array = np.repeat(list(chunks), [len(chunk) for chunk in chunks.values()])
-            plot_data = pd.DataFrame(dict(group=slots_array, value=np.concatenate(list(chunks.values()))))
-            sns.violinplot(data=plot_data, x="group", y="value", hue="group", order=ticks,
-                           hue_order=ticks, palette=colors, inner=inner, cut=0, legend=False, ax=axis)
+            plot_data = pd.DataFrame(
+                {"group": slots_array, "value": np.concatenate(list(chunks.values()))}
+            )
+            sns.violinplot(
+                data=plot_data,
+                x="group",
+                y="value",
+                hue="group",
+                order=ticks,
+                hue_order=ticks,
+                palette=colors,
+                inner=inner,
+                cut=0,
+                legend=False,
+                ax=axis,
+            )
         if show_thresholds:
             cutoffs(axis, rows, slots, batch is not None, transformed)
         if axis.get_legend_handles_labels()[0]:
             legend(axis)
-        axis.set(title=metric.replace("_", " ") if titles is None else titles[index],
-                 ylabel=f"{method} units" if transformed else "Original units",
-                 xlabel=groupby.replace("_", " ") if groupby else "")
+        axis.set(
+            title=metric.replace("_", " ") if titles is None else titles[index],
+            ylabel=f"{method} units" if transformed else "Original units",
+            xlabel=groupby.replace("_", " ") if groupby else "",
+        )
         axis.spines[["top", "right"]].set_visible(False)
         if rain and order:
             axis.set_xlim(-0.5, len(order) - 0.5)
@@ -267,8 +340,24 @@ def violin(
     >>> import verymadpy as vm
     >>> axes = vm.pl.violin(adata, groupby="sample_id", show=False)
     """
-    return distribution(data, metrics, key_added, groupby, order, transformed, inner, show_thresholds,
-                        palette, titles, figsize, ax, max_points, random_state, show, save)
+    return distribution(
+        data,
+        metrics,
+        key_added,
+        groupby,
+        order,
+        transformed,
+        inner,
+        show_thresholds,
+        palette,
+        titles,
+        figsize,
+        ax,
+        max_points,
+        random_state,
+        show,
+        save,
+    )
 
 
 def raincloud(
@@ -355,8 +444,25 @@ def raincloud(
     >>> import verymadpy as vm
     >>> axes = vm.pl.raincloud(adata, max_points=500, seed=1, show=False)
     """
-    return distribution(data, metrics, key_added, groupby, order, transformed, "box", show_thresholds,
-                        palette, titles, figsize, ax, max_points, seed, show, save, rain=True)
+    return distribution(
+        data,
+        metrics,
+        key_added,
+        groupby,
+        order,
+        transformed,
+        "box",
+        show_thresholds,
+        palette,
+        titles,
+        figsize,
+        ax,
+        max_points,
+        seed,
+        show,
+        save,
+        rain=True,
+    )
 
 
 def outlier_summary(
@@ -442,12 +548,17 @@ def outlier_summary(
     rows = [(batch, row) for batch in group_order(groups, order, "batch") for row in groups[batch]]
     y = np.arange(len(rows))
     if ax is None:
-        _, ax = plt.subplots(layout="constrained", figsize=figsize or (7, max(2.5, 0.34 * len(y) + 1.3)))
+        _, ax = plt.subplots(
+            layout="constrained", figsize=figsize or (7, max(2.5, 0.34 * len(y) + 1.3))
+        )
     colors = sns.color_palette(palette, n_colors=2)
-    counts = np.asarray([
-        (row["n_obs"] - row["flagged"] - row["undefined"], row["flagged"], row["undefined"])
-        for _, row in rows
-    ], dtype=float).reshape(-1, 3)
+    counts = np.asarray(
+        [
+            (row["n_obs"] - row["flagged"] - row["undefined"], row["flagged"], row["undefined"])
+            for _, row in rows
+        ],
+        dtype=float,
+    ).reshape(-1, 3)
     if percent:
         total = counts.sum(axis=1, keepdims=True)
         counts = np.divide(100 * counts, total, out=np.zeros_like(counts), where=total > 0)
@@ -470,8 +581,10 @@ def outlier_summary(
         ax.text(0.5, 0.5, "No observations", ha="center", transform=ax.transAxes)
     if percent:
         ax.set_xlim(0, 100)
-    ax.set(xlabel="Percent of all observations in group (%)" if percent else "Observations",
-           title="Combined QC outcomes" if combined_only else "QC flags by metric")
+    ax.set(
+        xlabel="Percent of all observations in group (%)" if percent else "Observations",
+        title="Combined QC outcomes" if combined_only else "QC flags by metric",
+    )
     ax.spines[["top", "right"]].set_visible(False)
     legend(ax)
     return finish(ax.figure, ax, show, save)
@@ -554,17 +667,34 @@ def qc_summary(
     names = metric_names(fitted_run(data, key_added)[1], metrics)
     panels = len(names) + 1
     height = (panels + 1) // 2
-    figure, grid = plt.subplots(height, 2, layout="constrained", figsize=figsize or (11.5, 3.8 * height))
+    figure, grid = plt.subplots(
+        height, 2, layout="constrained", figsize=figsize or (11.5, 3.8 * height)
+    )
     axes = tuple(grid.flat[:panels])
     for extra in grid.flat[panels:]:
         figure.delaxes(extra)
-    titles = dict(total_counts="Total counts", n_genes_by_counts="Detected genes",
-                  pct_counts_mt="Mitochondrial percentage")
+    titles = {
+        "total_counts": "Total counts",
+        "n_genes_by_counts": "Detected genes",
+        "pct_counts_mt": "Mitochondrial percentage",
+    }
     draw = violin if kind == "violin" else raincloud
-    draw(data, metrics=names, key_added=key_added, order=order, palette=palette,
-         transformed=transformed, titles=[titles.get(name, name.replace("_", " ")) for name in names],
-         ax=axes[:-1], show=False)
-    outlier_summary(data, key_added=key_added, order=order, combined_only=True, ax=axes[-1], show=False)
+    draw(
+        data,
+        metrics=names,
+        key_added=key_added,
+        order=order,
+        palette=palette,
+        transformed=transformed,
+        titles=[titles.get(name, name.replace("_", " ")) for name in names],
+        ax=axes[:-1],
+        show=False,
+    )
+    outlier_summary(
+        data, key_added=key_added, order=order, combined_only=True, ax=axes[-1], show=False
+    )
     for index, axis in enumerate(axes):
-        axis.set_title(chr(65 + index) if index < 26 else str(index + 1), loc="left", fontweight="bold")
+        axis.set_title(
+            chr(65 + index) if index < 26 else str(index + 1), loc="left", fontweight="bold"
+        )
     return finish(figure, (figure, axes), show, save)

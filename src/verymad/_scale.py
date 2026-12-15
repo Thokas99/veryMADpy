@@ -68,9 +68,12 @@ def mad_scale(
         raise TypeError("`center`, `scale`, and `na_rm` must be boolean.")
     if zero_mad not in {"zero", "na", "error"}:
         raise ValueError("`zero_mad` must be `zero`, `na`, or `error`.")
-    if (isinstance(constant, (bool, np.bool_))
+    if (
+        isinstance(constant, (bool, np.bool_))
         or not isinstance(constant, (int, float, np.integer, np.floating))
-        or not np.isfinite(constant) or constant <= 0):
+        or not np.isfinite(constant)
+        or constant <= 0
+    ):
         raise ValueError("`constant` must be a positive finite number.")
     if isinstance(x, pd.DataFrame):
         if not all(map(numeric, x.dtypes)):

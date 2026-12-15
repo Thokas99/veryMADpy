@@ -138,7 +138,7 @@ def main() -> None:
     args = parser.parse_args()
     adata = prepare(args.cache)
     print(f"Scanpy {version('scanpy')}: {signature(sc.pp.calculate_qc_metrics)}")
-    sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
+    sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)
     vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
     adata_filtered = vm.pp.filter(adata)
     print(vm.pp.summarize_mad(adata, include_combined=True)[["batch", "metric", "flagged"]])

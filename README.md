@@ -39,12 +39,12 @@ Given raw counts in `adata.X`, a Boolean mitochondrial annotation in `adata.var[
 import scanpy as sc
 import verymadpy as vm
 
-sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)
 vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
 adata_filtered = vm.pp.filter(adata)
 ```
 
-For Scanpy versions whose `calculate_qc_metrics()` does not support `out=False`, use `inplace=True`. Undefined QC classifications raise during filtering by default; review the [guide](https://thokas99.github.io/veryMADpy/guide/quality-control.html) to choose an explicit policy.
+`inplace=True` writes the QC columns to `.obs`. Undefined QC classifications raise during filtering by default; review the [guide](https://thokas99.github.io/veryMADpy/guide/quality-control.html) to choose an explicit policy.
 
 ## Documentation
 

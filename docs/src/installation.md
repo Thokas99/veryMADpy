@@ -16,4 +16,4 @@ Scanpy is optional. If you need `scanpy.pp.calculate_qc_metrics()`, install it w
 
 With pip, install veryMADpy using `python -m pip install veryMADpy`. Add the optional plotting dependencies with `python -m pip install "veryMADpy[plot]"`.
 
-For development from a local checkout, see [Contributing](development/contributing.md). For Scanpy versions before the `out=False` convention, pass `inplace=True` to `calculate_qc_metrics()`; veryMADpy itself accepts the generated `.obs` metrics independently of Scanpy.
+For development from a local checkout, see [Contributing](development/contributing.md). With Scanpy, pass `inplace=True` to `calculate_qc_metrics()` to write the metrics to `.obs`; veryMADpy itself accepts the generated `.obs` metrics independently of Scanpy.

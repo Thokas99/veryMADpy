@@ -257,7 +257,7 @@ def main():
     data = prepare(cache)
     qc_signature = str(signature(sc.pp.calculate_qc_metrics))
     print(f"Scanpy {version('scanpy')}: {qc_signature}", flush=True)
-    sc.pp.calculate_qc_metrics(data, qc_vars=["mt"], percent_top=(20, 50, 100, 200, 500), out=False)
+    sc.pp.calculate_qc_metrics(data, qc_vars=["mt"], percent_top=(20, 50, 100, 200, 500), inplace=True)
     vm.pp.flag_mad_outliers(data, batch_key="sample_id")
     filtered = vm.pp.filter(data)
     vm.pp.flag_mad_outliers(data, key_added="pooled")

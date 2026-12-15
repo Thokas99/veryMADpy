@@ -16,9 +16,22 @@ def _combine_flags(flags: list[pd.Series], index: pd.Index) -> pd.Series:
 
 
 def _calculate_metric(
-    raw, *, metric, direction, n_mads, transform, min_n, zero_mad, index,
-    mad_scale="scaled", missing_batch=False,
+    raw,
+    *,
+    metric,
+    direction,
+    n_mads,
+    transform,
+    min_n,
+    zero_mad,
+    index,
+    mad_scale="scaled",
+    missing_batch=False,
 ):
     spec = {"transform": transform, "tail": direction, "n_mads": n_mads, "mad_scale": mad_scale}
-    flag, threshold = fit(np.asarray(raw, dtype=float), metric, spec, min_n, zero_mad, missing_batch)
-    return SimpleNamespace(flag=pd.Series(flag, index=index), threshold=threshold, status=threshold["status"])
+    flag, threshold = fit(
+        np.asarray(raw, dtype=float), metric, spec, min_n, zero_mad, missing_batch
+    )
+    return SimpleNamespace(
+        flag=pd.Series(flag, index=index), threshold=threshold, status=threshold["status"]
+    )

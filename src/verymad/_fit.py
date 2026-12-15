@@ -7,12 +7,23 @@ import numpy as np
 import pandas as pd
 
 from . import __version__
-from ._shared import CONSTANT, container, groups_for, location_spread, numeric_values, transform_values
+from ._shared import (
+    CONSTANT,
+    container,
+    groups_for,
+    location_spread,
+    numeric_values,
+    transform_values,
+)
 
 
 def positive(value, name):
-    if (isinstance(value, bool) or not isinstance(value, Real)
-        or not np.isfinite(value) or value <= 0):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not np.isfinite(value)
+        or value <= 0
+    ):
         raise ValueError(f"`{name}` must be a positive finite number.")
     return float(value)
 
@@ -48,7 +59,9 @@ def metric_settings(table, metrics, transform, distance, scale):
             raise TypeError("`transform` must be a supported string or non-empty mapping.")
         unknown = set(transform) - settings.keys()
         if unknown:
-            raise ValueError(f"Transformation names must reference selected metrics: {sorted(unknown)}.")
+            raise ValueError(
+                f"Transformation names must reference selected metrics: {sorted(unknown)}."
+            )
         transforms = dict.fromkeys(settings, "none")
         transforms.update((name, checked_transform(method)) for name, method in transform.items())
 
@@ -78,7 +91,9 @@ def cutoff_raw(cutoff, method):
 
 
 def fit(values, name, spec, min_n, zero_mad, missing_batch):
-    method, direction, distance, scale = (spec[k] for k in ("transform", "tail", "n_mads", "mad_scale"))
+    method, direction, distance, scale = (
+        spec[k] for k in ("transform", "tail", "n_mads", "mad_scale")
+    )
     values = transform_values(values, method, name)
     present = np.isfinite(values)
     usable = values[present]
@@ -108,13 +123,27 @@ def fit(values, name, spec, min_n, zero_mad, missing_batch):
             if direction != "lower":
                 upper = median + distance * spread
                 hits |= values > upper
-    return pd.arrays.BooleanArray(hits, missing), dict(
-        metric=name, direction=direction, transform=method, median=median, mad=spread,
-        raw_mad=raw, scaled_mad=scaled, mad_scale=scale, scaling_factor=factor,
-        n_mads=distance, n_obs=len(values), n_valid=count, undefined=int(missing.sum()),
-        flagged=int(np.count_nonzero(hits & ~missing)), lower=lower, upper=upper,
-        lower_raw=cutoff_raw(lower, method), upper_raw=cutoff_raw(upper, method), status=status,
-    )
+    return pd.arrays.BooleanArray(hits, missing), {
+        "metric": name,
+        "direction": direction,
+        "transform": method,
+        "median": median,
+        "mad": spread,
+        "raw_mad": raw,
+        "scaled_mad": scaled,
+        "mad_scale": scale,
+        "scaling_factor": factor,
+        "n_mads": distance,
+        "n_obs": len(values),
+        "n_valid": count,
+        "undefined": int(missing.sum()),
+        "flagged": int(np.count_nonzero(hits & ~missing)),
+        "lower": lower,
+        "upper": upper,
+        "lower_raw": cutoff_raw(lower, method),
+        "upper_raw": cutoff_raw(upper, method),
+        "status": status,
+    }
 
 
 def flag_mad_outliers(
@@ -212,7 +241,9 @@ def flag_mad_outliers(
         raise TypeError("`overwrite` and `copy` must be boolean.")
     if mad_scale not in ("raw", "scaled"):
         raise ValueError("`mad_scale` must be raw or scaled.")
-    if key_added is not None and (not isinstance(key_added, str) or not key_added or "/" in key_added):
+    if key_added is not None and (
+        not isinstance(key_added, str) or not key_added or "/" in key_added
+    ):
         raise ValueError("`key_added` must be a non-empty string without '/'.")
     if batch_key is not None and (not isinstance(batch_key, str) or not batch_key):
         raise ValueError("`batch_key` must be a non-empty column name.")
@@ -229,17 +260,27 @@ def flag_mad_outliers(
         metrics = dict.fromkeys(("total_counts", "n_genes_by_counts"), "both")
         absent = [name for name in metrics if name not in table]
         if absent:
-            raise KeyError(f"Default QC requires {', '.join(absent)}. "
-                           "Run Scanpy calculate_qc_metrics or specify metrics explicitly.")
+            raise KeyError(
+                f"Default QC requires {', '.join(absent)}. "
+                "Run Scanpy calculate_qc_metrics or specify metrics explicitly."
+            )
         if transform is None:
             transform = dict.fromkeys(metrics, "log1p")
         if "pct_counts_mt" in table:
             metrics["pct_counts_mt"] = "upper"
         else:
-            warnings.warn("No pct_counts_mt column. Default QC will use counts and detected genes only.",
-                          UserWarning, stacklevel=2)
-    settings = metric_settings(table, metrics, "none" if transform is None else transform,
-                               4.0 if default_policy and n_mads is None else distance, mad_scale)
+            warnings.warn(
+                "No pct_counts_mt column. Default QC will use counts and detected genes only.",
+                UserWarning,
+                stacklevel=2,
+            )
+    settings = metric_settings(
+        table,
+        metrics,
+        "none" if transform is None else transform,
+        4.0 if default_policy and n_mads is None else distance,
+        mad_scale,
+    )
     key = key_added or "verymad"
     combined_key = key_added or "mad_outlier"
     columns = [f"{key_added}_{name}" if key_added else f"{name}_mad_outlier" for name in settings]
@@ -248,8 +289,10 @@ def flag_mad_outliers(
         raise ValueError("Flag columns must be distinct from metric and batch columns.")
     conflicts = [column for column in targets if column in table]
     if not overwrite and (conflicts or key in store):
-        raise ValueError(f"Flag columns or metadata already exist: {conflicts or [key]}. "
-                         "Use `overwrite=True` or choose another `key_added`.")
+        raise ValueError(
+            f"Flag columns or metadata already exist: {conflicts or [key]}. "
+            "Use `overwrite=True` or choose another `key_added`."
+        )
     if any((table.columns == column).sum() > 1 for column in conflicts):
         raise ValueError("Existing flag columns must have unique names.")
 
@@ -260,8 +303,9 @@ def flag_mad_outliers(
         raw = numeric_values(table[name], name)
         flag = pd.arrays.BooleanArray(np.zeros(len(raw), bool), np.ones(len(raw), bool))
         for batch, positions in groups.items():
-            current, row = fit(raw[positions], name, spec, min_n, zero_mad,
-                               batch_key is not None and batch is None)
+            current, row = fit(
+                raw[positions], name, spec, min_n, zero_mad, batch_key is not None and batch is None
+            )
             flag[positions] = current
             if batch_key is not None:
                 row.update(batch=batch or "", batch_missing=batch is None)
@@ -271,25 +315,46 @@ def flag_mad_outliers(
         flags.append(flag)
         combined |= flag
     if insufficient:
-        warnings.warn(f"Insufficient usable observations for metric(s): {', '.join(insufficient)}.",
-                      UserWarning, stacklevel=2)
+        warnings.warn(
+            f"Insufficient usable observations for metric(s): {', '.join(insufficient)}.",
+            UserWarning,
+            stacklevel=2,
+        )
 
-    numeric_fields = "median mad raw_mad scaled_mad lower upper lower_raw upper_raw".split()
+    numeric_fields = [
+        "median",
+        "mad",
+        "raw_mad",
+        "scaled_mad",
+        "lower",
+        "upper",
+        "lower_raw",
+        "upper_raw",
+    ]
     thresholds = {}
     for field in rows[0] if rows else ():
         values = [row[field] for row in rows]
         thresholds[field] = np.asarray(values, dtype=float) if field in numeric_fields else values
-    params = dict(
-        metrics={name: spec["tail"] for name, spec in settings.items()},
-        transform={name: spec["transform"] for name, spec in settings.items()},
-        n_mads=distance, constant=CONSTANT, min_n=min_n, zero_mad=zero_mad,
-        schema_version=2, version=__version__, batch_key=batch_key or "", metric_settings=settings,
-        metric_names=list(settings), flag_columns=columns, combined_key=combined_key,
-        missing_policy="propagate", mad_scale=mad_scale,
-    )
+    params = {
+        "metrics": {name: spec["tail"] for name, spec in settings.items()},
+        "transform": {name: spec["transform"] for name, spec in settings.items()},
+        "n_mads": distance,
+        "constant": CONSTANT,
+        "min_n": min_n,
+        "zero_mad": zero_mad,
+        "schema_version": 2,
+        "version": __version__,
+        "batch_key": batch_key or "",
+        "metric_settings": settings,
+        "metric_names": list(settings),
+        "flag_columns": columns,
+        "combined_key": combined_key,
+        "missing_policy": "propagate",
+        "mad_scale": mad_scale,
+    }
     result = data.copy() if copy or not anndata else data
     output, metadata = container(result)
     for column, flag in zip(targets, [*flags, combined]):
         output[column] = flag
-    metadata[key] = dict(thresholds=thresholds, params=params)
+    metadata[key] = {"thresholds": thresholds, "params": params}
     return None if anndata and not copy else result

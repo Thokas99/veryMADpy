@@ -6,11 +6,34 @@ import pandas as pd
 
 from ._shared import container, fitted_run, groups_for
 
-SUMMARY_COLUMNS = (
-    "batch metric direction transform mad_scale scaling_factor status median mad raw_mad "
-    "scaled_mad n_mads lower upper lower_raw upper_raw n_obs_fit n_valid flagged_fit undefined_fit "
-    "n_obs flagged undefined fraction_flagged flagged_pct flagged_multiple"
-).split()
+SUMMARY_COLUMNS = [
+    "batch",
+    "metric",
+    "direction",
+    "transform",
+    "mad_scale",
+    "scaling_factor",
+    "status",
+    "median",
+    "mad",
+    "raw_mad",
+    "scaled_mad",
+    "n_mads",
+    "lower",
+    "upper",
+    "lower_raw",
+    "upper_raw",
+    "n_obs_fit",
+    "n_valid",
+    "flagged_fit",
+    "undefined_fit",
+    "n_obs",
+    "flagged",
+    "undefined",
+    "fraction_flagged",
+    "flagged_pct",
+    "flagged_multiple",
+]
 
 
 def counts(flags):
@@ -18,8 +41,13 @@ def counts(flags):
     missing = int(flags.isna().sum())
     flagged = int(flags.sum())
     fraction = flagged / (total - missing) if total > missing else np.nan
-    return dict(n_obs=total, flagged=flagged, undefined=missing,
-                fraction_flagged=fraction, flagged_pct=100 * fraction)
+    return {
+        "n_obs": total,
+        "flagged": flagged,
+        "undefined": missing,
+        "fraction_flagged": fraction,
+        "flagged_pct": 100 * fraction,
+    }
 
 
 def summarize_mad(
@@ -82,7 +110,11 @@ def summarize_mad(
         raise TypeError("Invalid veryMAD threshold metadata.")
     batch_key = params.get("batch_key") or None
     groups = groups_for(table, batch_key)
-    columns = dict(zip(params["metric_names"], params["flag_columns"])) if "flag_columns" in params else {}
+    columns = (
+        dict(zip(params["metric_names"], params["flag_columns"]))
+        if "flag_columns" in params
+        else {}
+    )
     records = pd.DataFrame(dict(thresholds)).to_dict("records")
     for row in records:
         batch = None
@@ -93,7 +125,13 @@ def summarize_mad(
         column = columns.get(metric, f"{metric}_mad_outlier")
         if column not in table:
             raise KeyError(f"Missing flag column `{column}`.")
-        row.update({f"{field}_fit": row[field] for field in ("n_obs", "flagged", "undefined") if field in row})
+        row.update(
+            {
+                f"{field}_fit": row[field]
+                for field in ("n_obs", "flagged", "undefined")
+                if field in row
+            }
+        )
         row.update(counts(table[column].iloc[groups.get(batch, slice(0, 0))]))
     if include_combined:
         combined = params.get("combined_key", "mad_outlier")
@@ -107,8 +145,12 @@ def summarize_mad(
             hits = np.zeros(len(flags), dtype=np.intp)
             for column in metrics:
                 hits += table[column].iloc[positions].to_numpy(dtype=bool, na_value=False)
-            row = dict(metric=None, status="combined", **counts(flags),
-                       flagged_multiple=int((hits > 1).sum()))
+            row = dict(
+                metric=None,
+                status="combined",
+                **counts(flags),
+                flagged_multiple=int((hits > 1).sum()),
+            )
             if batch_key:
                 row["batch"] = batch
             records.append(row)
@@ -184,22 +226,32 @@ def filter(
         raise TypeError(f"Combined flag column `{key}` must be a unique Boolean column.")
     missing = int(flags.isna().sum())
     if missing and na_policy == "raise":
-        raise ValueError(f"{missing} observations have undefined QC flags. "
-                         "Choose na_policy='keep' or na_policy='drop' explicitly.")
+        raise ValueError(
+            f"{missing} observations have undefined QC flags. "
+            "Choose na_policy='keep' or na_policy='drop' explicitly."
+        )
     keep = ~flags.to_numpy(dtype=bool, na_value=na_policy == "drop")
     retained = int(keep.sum())
     removed = len(keep) - retained
-    stats = dict(na_policy=na_policy, n_before=len(keep), n_after=retained,
-                 n_removed=removed, n_undefined=missing)
+    stats = {
+        "na_policy": na_policy,
+        "n_before": len(keep),
+        "n_after": retained,
+        "n_removed": removed,
+        "n_undefined": missing,
+    }
     batch_key = params.get("batch_key")
     if batch_key:
         batches = groups_for(table, batch_key)
         sizes = [len(pos) for pos in batches.values()]
         kept = [int(keep[pos].sum()) for pos in batches.values()]
-        stats["by_batch"] = dict(
-            batch=[batch or "" for batch in batches], batch_missing=[batch is None for batch in batches],
-            n_before=sizes, n_retained=kept, n_removed=[n - k for n, k in zip(sizes, kept)],
-        )
+        stats["by_batch"] = {
+            "batch": [batch or "" for batch in batches],
+            "batch_missing": [batch is None for batch in batches],
+            "n_before": sizes,
+            "n_retained": kept,
+            "n_removed": [n - k for n, k in zip(sizes, kept)],
+        }
     if isinstance(data, ad.AnnData):
         if data.isbacked:
             raise ValueError("Load backed AnnData into memory with to_memory() before filtering.")
@@ -217,6 +269,8 @@ def filter(
             update(result)
             result = data
     container(result)[1][key_added or "verymad"]["filtering"] = stats
-    print(f"veryMADpy retained {retained:,}/{len(keep):,} observations "
-          f"and removed {removed:,} ({missing:,} undefined, policy: {na_policy}).")
+    print(
+        f"veryMADpy retained {retained:,}/{len(keep):,} observations "
+        f"and removed {removed:,} ({missing:,} undefined, policy: {na_policy})."
+    )
     return result if copy else None

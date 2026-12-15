@@ -14,7 +14,7 @@ Given an AnnData object with raw counts in `X`, a Boolean mitochondrial annotati
 import scanpy as sc
 import verymadpy as vm
 
-sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], out=False)
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)
 vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
 adata_filtered = vm.pp.filter(adata)
 ```
