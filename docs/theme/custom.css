@@ -1,24 +1,288 @@
+/* Hallmark · shape: kept · genre: editorial · theme: Almanac (deal 1/3, seed reference-documentation-scientific-python-9895) · redesign: restyle
+ * hero: kept · nav: kept · footer: kept · imagery: the product's own figures · signature: ruled tables and mono figures on a pale printed sheet
+ * axes: mid/grotesk-sans/chromatic-teal · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, mdBook owns the page chrome so only its colour and type are restyled */
+/* Almanac's register with the project's teal as the one accent, so links match the plots' retained colour.
+ * mdBook's five themes become five stocks: light (pale sheet), rust (slate), coal, navy, ayu. */
+
 :root {
   color-scheme: light dark;
-  --vm-accent: #286c66;
+  --vm-font-display: "Hanken Grotesk", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --vm-font-body: "Newsreader", "Iowan Old Style", "Palatino Linotype", Charter, Georgia, serif;
+  --vm-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --mono-font: var(--vm-font-mono);
+  --vm-rule-hair: 1px;
+  --vm-rule-bar: 2px;
+
+  /* Palette, one token per stock and role; the theme blocks below only point at these. */
+  --vm-light-bg: #f7f8fa;
+  --vm-light-well-2: #f1f4f7;
+  --vm-light-well: #eceff3;
+  --vm-light-rule: #cfd6df;
+  --vm-light-mark: #a03526;
+  --vm-light-accent: #1f6f68;
+  --vm-light-muted: #4b5563;
+  --vm-light-ink: #1b2230;
+  --vm-rust-bg: #dde1e8;
+  --vm-rust-well-2: #d4d9e1;
+  --vm-rust-well: #cdd2db;
+  --vm-rust-rule: #b4bcc8;
+  --vm-rust-mark: #8f2f21;
+  --vm-rust-accent: #1a5f59;
+  --vm-rust-muted: #3d4756;
+  --vm-rust-ink: #141a26;
+  --vm-shared-dark-fg: #d5dbe3;
+  --vm-shared-dark-mark: #f0a58f;
+  --vm-shared-dark-accent: #8fd0c5;
+  --vm-shared-dark-muted: #9aa5b4;
+  --vm-coal-table-header-bg: #242c36;
+  --vm-coal-sidebar-bg: #0f1216;
+  --vm-coal-bg: #14181d;
+  --vm-coal-well-2: #181d23;
+  --vm-coal-well: #1b2128;
+  --vm-coal-rule: #2a323c;
+  --vm-navy-table-header-bg: #1c2e4a;
+  --vm-navy-sidebar-bg: #0b1423;
+  --vm-navy-muted: #98a6bb;
+  --vm-navy-fg: #d3dbe8;
+  --vm-navy-bg: #0f1a2b;
+  --vm-navy-well-2: #122035;
+  --vm-navy-well: #15233a;
+  --vm-navy-rule: #243349;
+  --vm-ayu-table-header-bg: #1d2630;
+  --vm-ayu-sidebar-bg: #10151b;
+  --vm-ayu-muted: #8d98a8;
+  --vm-ayu-fg: #c7cdd6;
+  --vm-ayu-bg: #0b0e12;
+  --vm-ayu-well-2: #10151b;
+  --vm-ayu-well: #141a21;
+  --vm-ayu-rule: #232a33;
 }
 
-.ayu,
+.light,
+html:not(.js) {
+  --vm-ink: var(--vm-light-ink);
+  --vm-muted: var(--vm-light-muted);
+  --vm-accent: var(--vm-light-accent);
+  --vm-mark: var(--vm-light-mark);
+  --vm-rule: var(--vm-light-rule);
+  --vm-well: var(--vm-light-well);
+  --vm-well-2: var(--vm-light-well-2);
+  --bg: var(--vm-light-bg);
+  --fg: var(--vm-ink);
+  --sidebar-bg: var(--vm-well);
+  --sidebar-fg: var(--vm-ink);
+  --sidebar-non-existant: var(--vm-muted);
+  --sidebar-active: var(--vm-accent);
+  --sidebar-spacer: var(--vm-rule);
+  --links: var(--vm-accent);
+  --inline-code-color: var(--vm-mark);
+  --quote-bg: var(--vm-well);
+  --quote-border: var(--vm-accent);
+  --table-border-color: var(--vm-rule);
+  --table-header-bg: var(--vm-well);
+  --table-alternate-bg: var(--vm-well-2);
+  --theme-popup-bg: var(--bg);
+  --icons: var(--vm-muted);
+  --icons-hover: var(--vm-accent);
+  --theme-popup-border: var(--vm-rule);
+  --theme-hover: var(--vm-well);
+}
+
+.rust {
+  --vm-ink: var(--vm-rust-ink);
+  --vm-muted: var(--vm-rust-muted);
+  --vm-accent: var(--vm-rust-accent);
+  --vm-mark: var(--vm-rust-mark);
+  --vm-rule: var(--vm-rust-rule);
+  --vm-well: var(--vm-rust-well);
+  --vm-well-2: var(--vm-rust-well-2);
+  --bg: var(--vm-rust-bg);
+  --fg: var(--vm-ink);
+  --sidebar-bg: var(--vm-well);
+  --sidebar-fg: var(--vm-ink);
+  --sidebar-non-existant: var(--vm-muted);
+  --sidebar-active: var(--vm-accent);
+  --sidebar-spacer: var(--vm-rule);
+  --links: var(--vm-accent);
+  --inline-code-color: var(--vm-mark);
+  --quote-bg: var(--vm-well);
+  --quote-border: var(--vm-accent);
+  --table-border-color: var(--vm-rule);
+  --table-header-bg: var(--vm-well);
+  --table-alternate-bg: var(--vm-well-2);
+  --theme-popup-bg: var(--bg);
+  --icons: var(--vm-muted);
+  --icons-hover: var(--vm-accent);
+  --theme-popup-border: var(--vm-rule);
+  --theme-hover: var(--vm-well);
+}
+
+.coal,
 .navy,
+.ayu {
+  --vm-muted: var(--vm-shared-dark-muted);
+  --vm-accent: var(--vm-shared-dark-accent);
+  --vm-mark: var(--vm-shared-dark-mark);
+  --fg: var(--vm-shared-dark-fg);
+  --sidebar-fg: var(--fg);
+  --sidebar-non-existant: var(--vm-muted);
+  --sidebar-active: var(--vm-accent);
+  --links: var(--vm-accent);
+  --inline-code-color: var(--vm-mark);
+  --quote-border: var(--vm-accent);
+  --theme-popup-bg: var(--sidebar-bg);
+  --icons: var(--vm-muted);
+  --icons-hover: var(--vm-accent);
+}
+
 .coal {
-  --vm-accent: #9bd1c8;
+  --vm-rule: var(--vm-coal-rule);
+  --vm-well: var(--vm-coal-well);
+  --vm-well-2: var(--vm-coal-well-2);
+  --bg: var(--vm-coal-bg);
+  --sidebar-bg: var(--vm-coal-sidebar-bg);
+  --sidebar-spacer: var(--vm-rule);
+  --quote-bg: var(--vm-well);
+  --table-border-color: var(--vm-rule);
+  --table-header-bg: var(--vm-coal-table-header-bg);
+  --table-alternate-bg: var(--vm-well-2);
+  --theme-popup-border: var(--vm-rule);
+  --theme-hover: var(--vm-well);
 }
 
+.navy {
+  --vm-rule: var(--vm-navy-rule);
+  --vm-well: var(--vm-navy-well);
+  --vm-well-2: var(--vm-navy-well-2);
+  --bg: var(--vm-navy-bg);
+  --fg: var(--vm-navy-fg);
+  --vm-muted: var(--vm-navy-muted);
+  --sidebar-bg: var(--vm-navy-sidebar-bg);
+  --sidebar-spacer: var(--vm-rule);
+  --quote-bg: var(--vm-well);
+  --table-border-color: var(--vm-rule);
+  --table-header-bg: var(--vm-navy-table-header-bg);
+  --table-alternate-bg: var(--vm-well-2);
+  --theme-popup-border: var(--vm-rule);
+  --theme-hover: var(--vm-well);
+}
+
+.ayu {
+  --vm-rule: var(--vm-ayu-rule);
+  --vm-well: var(--vm-ayu-well);
+  --vm-well-2: var(--vm-ayu-well-2);
+  --bg: var(--vm-ayu-bg);
+  --fg: var(--vm-ayu-fg);
+  --vm-muted: var(--vm-ayu-muted);
+  --sidebar-bg: var(--vm-ayu-sidebar-bg);
+  --sidebar-spacer: var(--vm-rule);
+  --quote-bg: var(--vm-well);
+  --table-border-color: var(--vm-rule);
+  --table-header-bg: var(--vm-ayu-table-header-bg);
+  --table-alternate-bg: var(--vm-well-2);
+  --theme-popup-border: var(--vm-rule);
+  --theme-hover: var(--vm-well);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Prose: a serif body, a grotesk for structure, mono only for code. */
 .content main {
-  line-height: 1.65;
+  font-family: var(--vm-font-body);
+  font-size: 1.06em; /* mdBook's root is 62.5%, so sizes stay in em */
+  line-height: 1.6;
 }
 
-.content main a {
-  color: var(--vm-accent);
+.content main h1,
+.content main h2,
+.content main h3,
+.content main h4 {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.content main h1 {
+  padding-bottom: 0.4em;
+  border-bottom: var(--vm-rule-bar) solid var(--fg);
+}
+
+.content main h2 {
+  padding-bottom: 0.25em;
+  border-bottom: var(--vm-rule-hair) solid var(--vm-rule);
+}
+
+.menu-title,
+.sidebar,
+.nav-chapters {
+  font-family: var(--vm-font-display);
+}
+
+.sidebar .part-title {
+  color: var(--vm-muted);
+  font-weight: 500;
 }
 
 .sidebar .active {
-  border-left: 2px solid var(--vm-accent);
+  border-inline-start: var(--vm-rule-bar) solid var(--vm-accent);
+  font-weight: 600;
+}
+
+/* Links: accent with a thin underline, thicker on hover. */
+.content main a {
+  color: var(--vm-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--vm-rule-hair);
+  text-underline-offset: 0.15em;
+}
+
+.content main a:hover {
+  text-decoration-thickness: var(--vm-rule-bar);
+}
+
+.content main a:active {
+  color: var(--vm-mark);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: var(--vm-rule-bar) solid var(--vm-accent);
+  outline-offset: 3px;
+}
+
+.icon-button:hover {
+  color: var(--vm-accent);
+}
+
+.icon-button:active {
+  opacity: 0.7;
+}
+
+/* Surfaces: square, ruled, no shadows. */
+.content main pre,
+.content main blockquote,
+.content main img {
+  border-radius: 0;
+}
+
+.content main code {
+  font-family: var(--vm-font-mono);
+}
+
+.content main blockquote {
+  border-inline-start: var(--vm-rule-bar) solid var(--vm-accent);
+  border-block: 0;
+  border-inline-end: 0;
 }
 
 .content main img {
@@ -26,31 +290,34 @@
   max-width: 100%;
   height: auto;
   margin-inline: auto;
+  border: var(--vm-rule-hair) solid var(--vm-rule);
 }
 
+/* Tables as a printed book sets them: firm rule under the head, hairlines between rows. */
 .content main table {
   display: block;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
 }
 
-.content main th {
+.content main table th {
+  font-family: var(--vm-font-display);
+  font-weight: 600;
   white-space: nowrap;
+  border-block-end: var(--vm-rule-bar) solid var(--vm-rule);
 }
 
-.content main pre {
-  border-radius: 0.35rem;
+.content main table td {
+  border-block-end: var(--vm-rule-hair) solid var(--vm-rule);
 }
 
-.content main h1,
-.content main h2,
-.content main h3 {
-  line-height: 1.3;
-}
-
-.content main a:focus-visible {
-  outline: 2px solid var(--vm-accent);
-  outline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .page-wrapper,
+  .nav-chapters {
+    transition: none;
+  }
 }
