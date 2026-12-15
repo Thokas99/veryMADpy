@@ -1,5 +1,3 @@
-"""Explicit MAD quality-control annotation for Python and scverse."""
-
 from importlib.metadata import PackageNotFoundError, version
 
 try:

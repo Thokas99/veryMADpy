@@ -8,8 +8,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from verymad._run import fitted_run
-from verymad._utils import numeric_values, transform_values
+from verymad._shared import fitted_run, groups_for, numeric_values, transform_values
 from verymad.pp import summarize_mad
 
 if TYPE_CHECKING:
@@ -17,28 +16,167 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+__all__ = ["outlier_summary", "qc_summary", "raincloud", "violin"]
 
-def _plot_dependencies():
+
+def dependencies():
     try:
-        import matplotlib.pyplot as plt
-        import seaborn as sns
+        from matplotlib import pyplot
+        import seaborn
     except ImportError as exc:
         raise ImportError("Install veryMADpy[plot] to use vm.pl.") from exc
-    return plt, sns
+    return pyplot, seaborn
 
 
-def _finish(fig: Figure, show: bool, save: str | Path | None) -> None:
+def finish(figure, result, show, save):
     if save is not None:
-        fig.savefig(save, bbox_inches="tight")
+        figure.savefig(save, bbox_inches="tight")
     if show:
-        plt, _ = _plot_dependencies()
-        plt.show()
+        dependencies()[0].show()
+        return None
+    return result
 
 
-def _group_label(value: object, *, pooled: bool = False) -> str:
+def group_label(group, pooled=False):
     if pooled:
         return "All observations"
-    return "(missing group)" if pd.isna(value) else str(value)
+    return "(missing group)" if group is None else str(group)
+
+
+def group_order(groups, order, label):
+    selected = list(groups if order is None else order)
+    if len(set(selected)) != len(selected) or not groups.keys() >= set(selected):
+        raise ValueError(f"`order` must contain distinct observed {label} labels.")
+    return selected
+
+
+def metric_names(run, metrics):
+    if metrics is None:
+        metrics = run.get("params", {}).get("metric_names")
+        if metrics is None:
+            metrics = dict.fromkeys(run["thresholds"].get("metric", []))
+    names = [metrics] if isinstance(metrics, str) else list(metrics)
+    if not names or any(not isinstance(name, str) for name in names) or len(set(names)) != len(names):
+        raise ValueError("Supply one or more distinct metric column names.")
+    return names
+
+
+def legend(axis):
+    axis.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
+
+
+def sample(values, cap, rng):
+    return rng.choice(values, cap, replace=False) if cap is not None and len(values) > cap else values
+
+
+def cloud(axis, values, slot, color, cap, rng):
+    from matplotlib.patches import Rectangle
+
+    low, high = values.min(), values.max()
+    if high > low:
+        violin = axis.violinplot(values, positions=[slot], widths=0.82, showextrema=False)
+        body, = violin["bodies"]
+        body.set(facecolor=color, alpha=0.65)
+        body.set_clip_path(Rectangle((slot - 0.42, low), 0.42, high - low, transform=axis.transData))
+    axis.boxplot(
+        values, positions=[slot + 0.06], widths=0.10, showfliers=False, manage_ticks=False,
+        patch_artist=True, boxprops={"facecolor": "white"}, medianprops={"color": "#25303b"},
+    )
+    dots = sample(values, cap, rng)
+    jitter = rng.uniform(0.15, 0.36, size=len(dots))
+    axis.scatter(jitter + slot, dots, s=5, color=color, alpha=0.48, linewidths=0,
+                 rasterized=True, label="_observations")
+
+
+def cutoffs(axis, rows, slots, batched, transformed):
+    for side, style, color in (("lower", "--", "#235789"), ("upper", ":", "#a03526")):
+        field = side if transformed else f"{side}_raw"
+        label = f"{side.title()} cutoff"
+        for row in rows:
+            value = row.get(field)
+            if value is None or not np.isfinite(value):
+                continue
+            if not batched:
+                axis.axhline(value, label=label, linestyle=style, color=color)
+                break
+            group = row["batch"]
+            position = slots.get(None if pd.isna(group) else group)
+            if position is not None:
+                axis.plot([position - 0.38, position + 0.38], [value] * 2,
+                          label=label, linewidth=2, linestyle=style, color=color)
+                label = None
+
+
+def distribution(data, metrics, key_added, groupby, order, transformed, inner, show_thresholds,
+                 palette, titles, figsize, ax, max_points, seed, show, save, *, rain=False):
+    plt, sns = dependencies()
+    table, run = fitted_run(data, key_added)
+    params = run.get("params", {})
+    batch = params.get("batch_key") or None
+    groupby = groupby or batch
+    names = metric_names(run, metrics)
+    report = summarize_mad(data, key_added=key_added) if show_thresholds else pd.DataFrame()
+    if titles is not None and len(titles) != len(names):
+        raise ValueError("Supply one title per metric.")
+    if max_points is not None and (type(max_points) is bool or not isinstance(max_points, int) or max_points < 1):
+        raise ValueError("`max_points` must be a positive integer or None.")
+    groups = groups_for(table, groupby, plotting=True)
+    order = group_order(groups, order, "group")
+    if show_thresholds and batch is not None and batch != groupby:
+        warnings.warn("Batch thresholds are hidden because groupby differs from the fitted batch key.",
+                      UserWarning, stacklevel=3)
+        show_thresholds = False
+    if ax is None:
+        figure, grid = plt.subplots(1, len(names), squeeze=False, layout="constrained",
+                                    figsize=figsize or (3.8 * len(names), 4))
+        axes = tuple(grid.flat)
+    else:
+        axes = tuple(np.asarray(ax, dtype=object).flat)
+        if len(axes) != len(names) or any(axis.figure is not axes[0].figure for axis in axes):
+            raise ValueError("Supply one axes per metric, all in the same figure.")
+        figure = axes[0].figure
+
+    rng = np.random.default_rng(seed)
+    colors = sns.color_palette(palette, n_colors=max(1, len(order)))
+    ticks = list(range(len(order)))
+    slots = dict(zip(order, ticks))
+    for index, (axis, metric) in enumerate(zip(axes, names)):
+        values = numeric_values(table[metric], metric)
+        rows = report.loc[report.metric == metric].to_dict("records") if len(report) else []
+        method = rows[0]["transform"] if rows else params.get("transform", {}).get(metric, "none")
+        chunks = {}
+        for group, slot in slots.items():
+            subset = values[groups[group]]
+            subset = subset[np.isfinite(subset)]
+            if not rain:
+                subset = sample(subset, max_points, rng)
+            if transformed:
+                subset = transform_values(subset, method, metric)
+            if len(subset):
+                chunks[slot] = subset
+                if rain:
+                    cloud(axis, subset, slot, colors[slot], max_points, rng)
+        if not chunks:
+            axis.text(0.5, 0.5, "No finite values", ha="center", va="center", transform=axis.transAxes)
+        elif not rain:
+            slots_array = np.repeat(list(chunks), [len(chunk) for chunk in chunks.values()])
+            plot_data = pd.DataFrame(dict(group=slots_array, value=np.concatenate(list(chunks.values()))))
+            sns.violinplot(data=plot_data, x="group", y="value", hue="group", order=ticks,
+                           hue_order=ticks, palette=colors, inner=inner, cut=0, legend=False, ax=axis)
+        if show_thresholds:
+            cutoffs(axis, rows, slots, batch is not None, transformed)
+        if axis.get_legend_handles_labels()[0]:
+            legend(axis)
+        axis.set(title=metric.replace("_", " ") if titles is None else titles[index],
+                 ylabel=f"{method} units" if transformed else "Original units",
+                 xlabel=groupby.replace("_", " ") if groupby else "")
+        axis.spines[["top", "right"]].set_visible(False)
+        if rain and order:
+            axis.set_xlim(-0.5, len(order) - 0.5)
+        axis.set_xticks(ticks, [group_label(group, groupby is None) for group in order])
+        if len(order) > 4:
+            axis.tick_params(axis="x", labelrotation=30)
+    return finish(figure, axes, show, save)
 
 
 def violin(
@@ -55,7 +193,7 @@ def violin(
     titles: Sequence[str] | None = None,
     figsize: tuple[float, float] | None = None,
     ax: Axes | Sequence[Axes] | np.ndarray | None = None,
-    max_points: int | None = 2_000,
+    max_points: int | None = 2000,
     random_state: int = 0,
     show: bool = True,
     save: str | Path | None = None,
@@ -129,24 +267,8 @@ def violin(
     >>> import verymadpy as vm
     >>> axes = vm.pl.violin(adata, groupby="sample_id", show=False)
     """
-    return _distribution(
-        data,
-        metrics=metrics,
-        key_added=key_added,
-        groupby=groupby,
-        order=order,
-        transformed=transformed,
-        inner=inner,
-        show_thresholds=show_thresholds,
-        palette=palette,
-        titles=titles,
-        figsize=figsize,
-        ax=ax,
-        max_points=max_points,
-        seed=random_state,
-        show=show,
-        save=save,
-    )
+    return distribution(data, metrics, key_added, groupby, order, transformed, inner, show_thresholds,
+                        palette, titles, figsize, ax, max_points, random_state, show, save)
 
 
 def raincloud(
@@ -162,7 +284,7 @@ def raincloud(
     titles: Sequence[str] | None = None,
     figsize: tuple[float, float] | None = None,
     ax: Axes | Sequence[Axes] | np.ndarray | None = None,
-    max_points: int | None = 1_000,
+    max_points: int | None = 1000,
     seed: int = 0,
     show: bool = True,
     save: str | Path | None = None,
@@ -233,237 +355,8 @@ def raincloud(
     >>> import verymadpy as vm
     >>> axes = vm.pl.raincloud(adata, max_points=500, seed=1, show=False)
     """
-    return _distribution(
-        data,
-        metrics=metrics,
-        key_added=key_added,
-        groupby=groupby,
-        order=order,
-        transformed=transformed,
-        inner="box",
-        show_thresholds=show_thresholds,
-        palette=palette,
-        titles=titles,
-        figsize=figsize,
-        ax=ax,
-        max_points=max_points,
-        seed=seed,
-        show=show,
-        save=save,
-        rain=True,
-    )
-
-
-def _metric_names(run, metrics):
-    if metrics is None:
-        metrics = run.get("params", {}).get("metric_names")
-        if metrics is None:
-            metrics = list(dict.fromkeys(run["thresholds"].get("metric", [])))
-    names = [metrics] if isinstance(metrics, str) else list(metrics)
-    if (
-        not names
-        or any(not isinstance(name, str) for name in names)
-        or len(set(names)) != len(names)
-    ):
-        raise ValueError("Supply one or more distinct metric column names.")
-    return names
-
-
-def _draw_raincloud(axis, values, position, color, max_points, rng):
-    from matplotlib.patches import Rectangle
-
-    low, high = values.min(), values.max()
-    if low != high:
-        body = axis.violinplot(
-            values,
-            positions=[position],
-            widths=0.82,
-            showextrema=False,
-        )["bodies"][0]
-        body.set_facecolor(color)
-        body.set_alpha(0.65)
-        body.set_clip_path(
-            Rectangle((position - 0.42, low), 0.42, high - low, transform=axis.transData)
-        )
-    axis.boxplot(
-        values,
-        positions=[position + 0.06],
-        widths=0.10,
-        showfliers=False,
-        manage_ticks=False,
-        patch_artist=True,
-        boxprops={"facecolor": "white"},
-        medianprops={"color": "#25303b"},
-    )
-    dots = values
-    if max_points is not None and len(values) > max_points:
-        dots = rng.choice(values, max_points, replace=False)
-    axis.scatter(
-        position + rng.uniform(0.15, 0.36, len(dots)),
-        dots,
-        color=color,
-        s=5,
-        alpha=0.48,
-        linewidths=0,
-        rasterized=True,
-        label="_observations",
-    )
-
-
-def _distribution(
-    data,
-    *,
-    metrics,
-    key_added,
-    groupby,
-    order,
-    transformed,
-    inner,
-    show_thresholds,
-    palette,
-    titles,
-    figsize,
-    ax,
-    max_points,
-    seed,
-    show,
-    save,
-    rain=False,
-):
-    plt, sns = _plot_dependencies()
-    table, run = fitted_run(data, key_added)
-    params = run.get("params", {})
-    fitted_batch = params.get("batch_key") or None
-    groupby = groupby or fitted_batch
-    metrics = _metric_names(run, metrics)
-    thresholds = summarize_mad(data, key_added=key_added) if show_thresholds else pd.DataFrame()
-    if titles is not None and len(titles) != len(metrics):
-        raise ValueError("Supply one title per metric.")
-    if max_points is not None and (
-        not isinstance(max_points, int) or isinstance(max_points, bool) or max_points < 1
-    ):
-        raise ValueError("`max_points` must be a positive integer or None.")
-    if groupby is None:
-        groups = {None: slice(None)}
-    else:
-        if groupby not in table:
-            raise KeyError(f"Missing grouping column `{groupby}`.")
-        labels = table[groupby]
-        if not isinstance(labels, pd.Series):
-            raise TypeError(f"Grouping column `{groupby}` must have a unique name.")
-        codes, levels = pd.factorize(labels, sort=False)
-        group_labels = [str(level) for level in levels]
-        if len(set(group_labels)) != len(group_labels):
-            raise ValueError("Grouping labels must have distinct string representations.")
-        groups = {
-            None if code == -1 else group_labels[code]: positions
-            for code, positions in pd.Series(codes).groupby(codes, sort=False).indices.items()
-        }
-    group_order = list(groups if order is None else order)
-    if len(set(group_order)) != len(group_order) or set(group_order) - groups.keys():
-        raise ValueError("`order` must contain distinct observed group labels.")
-    if show_thresholds and fitted_batch is not None and groupby != fitted_batch:
-        warnings.warn(
-            "Batch thresholds are hidden because groupby differs from the fitted batch key.",
-            UserWarning,
-            stacklevel=2,
-        )
-        show_thresholds = False
-    if ax is None:
-        fig, axes_array = plt.subplots(
-            1,
-            len(metrics),
-            squeeze=False,
-            figsize=figsize or (3.8 * len(metrics), 4),
-            layout="constrained",
-        )
-        axes = tuple(axes_array.ravel())
-    else:
-        axes = tuple(np.asarray(ax, dtype=object).ravel())
-        if len(axes) != len(metrics) or any(axis.figure is not axes[0].figure for axis in axes):
-            raise ValueError("Supply one axes per metric, all in the same figure.")
-        fig = axes[0].figure
-
-    rng = np.random.default_rng(seed)
-    colors = sns.color_palette(palette, n_colors=max(1, len(group_order)))
-    ticks = range(len(group_order))
-    for i, (metric, axis) in enumerate(zip(metrics, axes)):
-        values = numeric_values(table[metric], metric)
-        rows = thresholds[thresholds["metric"].eq(metric)] if len(thresholds) else thresholds
-        transform = params.get("transform", {}).get(metric, "none")
-        if not rows.empty:
-            transform = rows["transform"].iat[0]
-        plotted = []
-        has_values = False
-        for j, group in enumerate(group_order):
-            subset = values[groups[group]]
-            subset = subset[np.isfinite(subset)]
-            if not rain and max_points is not None and len(subset) > max_points:
-                subset = rng.choice(subset, max_points, replace=False)
-            if transformed:
-                subset = transform_values(subset, transform, metric)
-            if len(subset):
-                has_values = True
-                if rain:
-                    _draw_raincloud(axis, subset, j, colors[j], max_points, rng)
-                else:
-                    plotted.append(pd.DataFrame({"group": j, "value": subset}))
-        if plotted:
-            sns.violinplot(
-                data=pd.concat(plotted, ignore_index=True),
-                x="group",
-                y="value",
-                hue="group",
-                order=list(ticks),
-                hue_order=list(ticks),
-                palette=colors,
-                inner=inner,
-                cut=0,
-                legend=False,
-                ax=axis,
-            )
-        elif not has_values:
-            axis.text(
-                0.5, 0.5, "No finite values", ha="center", va="center", transform=axis.transAxes
-            )
-        if show_thresholds:
-            for side, style, color in (("lower", "--", "#235789"), ("upper", ":", "#a03526")):
-                column = side if transformed else f"{side}_raw"
-                labeled = False
-                for row in rows.to_dict("records"):
-                    cutoff = row.get(column)
-                    if cutoff is None or not np.isfinite(cutoff):
-                        continue
-                    if fitted_batch is None:
-                        axis.axhline(
-                            cutoff, color=color, linestyle=style, label=f"{side.title()} cutoff"
-                        )
-                        break
-                    group = None if pd.isna(row["batch"]) else row["batch"]
-                    if group in group_order:
-                        position = group_order.index(group)
-                        axis.plot(
-                            [position - 0.38, position + 0.38],
-                            [cutoff, cutoff],
-                            color=color,
-                            linestyle=style,
-                            linewidth=2,
-                            label=f"{side.title()} cutoff" if not labeled else None,
-                        )
-                        labeled = True
-        if axis.get_legend_handles_labels()[0]:
-            axis.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
-        axis.set_title(titles[i] if titles is not None else str(metric).replace("_", " "))
-        axis.set_ylabel(f"{transform} units" if transformed else "Original units")
-        axis.set_xlabel(groupby.replace("_", " ") if groupby else "")
-        axis.spines[["top", "right"]].set_visible(False)
-        if rain and group_order:
-            axis.set_xlim(-0.5, len(group_order) - 0.5)
-        axis.set_xticks(list(ticks), [_group_label(g, pooled=groupby is None) for g in group_order])
-        if len(group_order) > 4:
-            axis.tick_params(axis="x", labelrotation=30)
-    _finish(fig, show, save)
-    return None if show else axes
+    return distribution(data, metrics, key_added, groupby, order, transformed, "box", show_thresholds,
+                        palette, titles, figsize, ax, max_points, seed, show, save, rain=True)
 
 
 def outlier_summary(
@@ -538,66 +431,50 @@ def outlier_summary(
     >>> import verymadpy as vm
     >>> ax = vm.pl.outlier_summary(adata, percent=True, show=False)
     """
-    plt, sns = _plot_dependencies()
+    plt, sns = dependencies()
     report = summarize_mad(data, key_added=key_added, include_combined=True)
     pooled = "batch" not in report
-    if combined_only and not report.empty:
-        report = report.loc[report["status"].eq("combined")]
-    records = report.to_dict("records")
     groups = {}
-    for row in records:
-        group = row.get("batch")
-        group = None if pd.isna(group) else group
-        groups.setdefault(group, []).append(row)
-    group_order = list(groups if order is None else order)
-    if len(set(group_order)) != len(group_order) or set(group_order) - groups.keys():
-        raise ValueError("`order` must contain distinct observed batch labels.")
-    rows = [(group, row) for group in group_order for row in groups[group]]
-    if ax is None:
-        _, ax = plt.subplots(
-            figsize=figsize or (7, max(2.5, 0.34 * len(rows) + 1.3)), layout="constrained"
-        )
-    colors = sns.color_palette(palette, n_colors=2)
+    for row in report.to_dict("records"):
+        if not combined_only or row["status"] == "combined":
+            batch = row.get("batch")
+            groups.setdefault(None if pd.isna(batch) else batch, []).append(row)
+    rows = [(batch, row) for batch in group_order(groups, order, "batch") for row in groups[batch]]
     y = np.arange(len(rows))
-    counts = np.asarray([[r["flagged"], r["undefined"]] for _, r in rows], dtype=float).reshape(
-        -1, 2
-    )
-    denominators = np.asarray([r["n_obs"] for _, r in rows])[:, None]
-    retained = denominators.ravel() - counts.sum(axis=1)
+    if ax is None:
+        _, ax = plt.subplots(layout="constrained", figsize=figsize or (7, max(2.5, 0.34 * len(y) + 1.3)))
+    colors = sns.color_palette(palette, n_colors=2)
+    counts = np.asarray([
+        (row["n_obs"] - row["flagged"] - row["undefined"], row["flagged"], row["undefined"])
+        for _, row in rows
+    ], dtype=float).reshape(-1, 3)
     if percent:
-        retained = np.divide(
-            100 * retained,
-            denominators.ravel(),
-            out=np.zeros_like(retained),
-            where=denominators.ravel() > 0,
-        )
-        counts = np.divide(
-            100 * counts, denominators, out=np.zeros_like(counts), where=denominators > 0
-        )
-    left = retained if combined_only else np.zeros(len(rows))
+        total = counts.sum(axis=1, keepdims=True)
+        counts = np.divide(100 * counts, total, out=np.zeros_like(counts), where=total > 0)
+    retained, flagged, undefined = counts.T
+    left = 0
     if combined_only:
         ax.barh(y, retained, color="#448080", label="Retained")
-    ax.barh(y, counts[:, 0], left=left, color=colors[0], label="Flagged")
-    ax.barh(y, counts[:, 1], left=left + counts[:, 0], color=colors[1], label="Undefined")
+        left = retained
+    ax.barh(y, flagged, left=left, color=colors[0], label="Flagged")
+    ax.barh(y, undefined, left=left + flagged, color=colors[1], label="Undefined")
+
     labels = []
-    for group, row in rows:
+    for batch, row in rows:
         metric = "Combined (unique cells)" if row["status"] == "combined" else row["metric"]
-        if combined_only:
-            labels.append(_group_label(group, pooled=pooled))
-        else:
-            labels.append(metric if pooled else f"{_group_label(group)}  ·  {metric}")
+        label = group_label(batch, pooled)
+        labels.append(label if combined_only else metric if pooled else f"{label}  ·  {metric}")
     ax.set_yticks(y, labels)
-    ax.set_ylim((len(rows) - 0.5, -0.5) if rows else (0, 1))
+    ax.set_ylim((len(y) - 0.5, -0.5) if rows else (0, 1))
     if not rows:
         ax.text(0.5, 0.5, "No observations", ha="center", transform=ax.transAxes)
     if percent:
         ax.set_xlim(0, 100)
-    ax.set_xlabel("Percent of all observations in group (%)" if percent else "Observations")
-    ax.set_title("Combined QC outcomes" if combined_only else "QC flags by metric")
+    ax.set(xlabel="Percent of all observations in group (%)" if percent else "Observations",
+           title="Combined QC outcomes" if combined_only else "QC flags by metric")
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
-    _finish(ax.figure, show, save)
-    return None if show else ax
+    legend(ax)
+    return finish(ax.figure, ax, show, save)
 
 
 def qc_summary(
@@ -673,43 +550,21 @@ def qc_summary(
     """
     if kind not in ("violin", "raincloud"):
         raise ValueError("`kind` must be violin or raincloud.")
-    plt, _ = _plot_dependencies()
-    _, run = fitted_run(data, key_added)
-    names = _metric_names(run, metrics)
-    n_panels = len(names) + 1
-    n_rows = (n_panels + 1) // 2
-    fig, grid = plt.subplots(
-        n_rows,
-        2,
-        squeeze=False,
-        figsize=figsize or (11.5, 3.8 * n_rows),
-        layout="constrained",
-    )
-    axes = tuple(grid.ravel()[:n_panels])
-    for unused in grid.ravel()[n_panels:]:
-        fig.delaxes(unused)
+    plt, _ = dependencies()
+    names = metric_names(fitted_run(data, key_added)[1], metrics)
+    panels = len(names) + 1
+    height = (panels + 1) // 2
+    figure, grid = plt.subplots(height, 2, layout="constrained", figsize=figsize or (11.5, 3.8 * height))
+    axes = tuple(grid.flat[:panels])
+    for extra in grid.flat[panels:]:
+        figure.delaxes(extra)
+    titles = dict(total_counts="Total counts", n_genes_by_counts="Detected genes",
+                  pct_counts_mt="Mitochondrial percentage")
     draw = violin if kind == "violin" else raincloud
-    default_titles = {
-        "total_counts": "Total counts",
-        "n_genes_by_counts": "Detected genes",
-        "pct_counts_mt": "Mitochondrial percentage",
-    }
-    draw(
-        data,
-        metrics=names,
-        key_added=key_added,
-        order=order,
-        palette=palette,
-        transformed=transformed,
-        titles=[default_titles.get(m, m.replace("_", " ")) for m in names],
-        ax=axes[:-1],
-        show=False,
-    )
-    outlier_summary(
-        data, key_added=key_added, order=order, combined_only=True, ax=axes[-1], show=False
-    )
-    for i, axis in enumerate(axes):
-        label = chr(65 + i) if i < 26 else str(i + 1)
-        axis.set_title(label, loc="left", fontweight="bold")
-    _finish(fig, show, save)
-    return None if show else (fig, axes)
+    draw(data, metrics=names, key_added=key_added, order=order, palette=palette,
+         transformed=transformed, titles=[titles.get(name, name.replace("_", " ")) for name in names],
+         ax=axes[:-1], show=False)
+    outlier_summary(data, key_added=key_added, order=order, combined_only=True, ax=axes[-1], show=False)
+    for index, axis in enumerate(axes):
+        axis.set_title(chr(65 + index) if index < 26 else str(index + 1), loc="left", fontweight="bold")
+    return finish(figure, (figure, axes), show, save)
