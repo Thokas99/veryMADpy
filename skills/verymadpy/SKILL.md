@@ -22,10 +22,10 @@ Scanpy is optional and only needed to compute the metrics (`sc.pp.calculate_qc_m
 import scanpy as sc
 import verymadpy as vm
 
-sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)   # needs var["mt"] boolean
-vm.pp.flag_mad_outliers(adata, batch_key="sample_id")            # flags + fit stored on adata
-table = vm.pp.summarize_mad(adata)                                # one row per batch x metric
-adata_filtered = vm.pp.filter(adata)                              # returns a filtered copy
+sc.pp.calculate_qc_metrics(adata, qc_vars=["mt"], inplace=True)  # needs var["mt"] boolean
+vm.pp.flag_mad_outliers(adata, batch_key="sample_id")  # flags + fit stored on adata
+table = vm.pp.summarize_mad(adata)  # one row per batch x metric
+adata_filtered = vm.pp.filter(adata)  # returns a filtered copy
 ```
 
 Review the summary before filtering. Flags are candidates for review, not verdicts: QC distributions also reflect real biology (rare or large cells, high-activity states).
@@ -52,7 +52,7 @@ vm.pp.flag_mad_outliers(
     },
     n_mads=3,
     batch_key="sample_id",
-    key_added="custom_qc",      # keep several fits side by side
+    key_added="custom_qc",  # keep several fits side by side
 )
 vm.pp.summarize_mad(adata, key_added="custom_qc", include_combined=True)
 ```
