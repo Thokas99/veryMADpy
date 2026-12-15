@@ -31,6 +31,14 @@ uv add "veryMADpy[plot]"
 
 Add Scanpy separately if you need it to calculate QC metrics (`uv add scanpy`; with pip, use `python -m pip install scanpy`). For pip, install the package with `python -m pip install veryMADpy`, optionally adding the `plot` extra.
 
+### Agent skill
+
+A ready-made skill teaches coding agents (Claude Code, Codex, Cursor and others) how to use veryMADpy correctly:
+
+```bash
+npx skills add Thokas99/veryMADpy --skill verymadpy
+```
+
 ## Quick start
 
 Given raw counts in `adata.X`, a Boolean mitochondrial annotation in `adata.var["mt"]`, and a `sample_id` column in `adata.obs`:

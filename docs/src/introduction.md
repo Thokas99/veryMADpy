@@ -25,13 +25,6 @@ The first call calculates standard Scanpy QC columns. The second stores flags an
 
 *An example of sample-wise fits on the four-donor PBMC validation data. Thresholds shown are from the stored fit.*
 
-<div class="docs-cards" aria-label="Documentation sections">
-  <a class="docs-card" href="installation.html"><strong>Installation</strong><span>Install veryMADpy and optional plotting dependencies.</span></a>
-  <a class="docs-card" href="quickstart.html"><strong>Tutorials</strong><span>Run QC, fit sample-wise thresholds, and review diagnostic plots.</span></a>
-  <a class="docs-card" href="api.html"><strong>API reference</strong><span>Browse preprocessing and plotting functions.</span></a>
-  <a class="docs-card" href="methodology.html"><strong>Methodology</strong><span>Review MAD conventions, policies, and limitations.</span></a>
-</div>
-
 ## Project links
 
 [GitHub repository](https://github.com/Thokas99/veryMADpy) · [Releases](https://github.com/Thokas99/veryMADpy/releases) · [Cite veryMADpy](https://github.com/Thokas99/veryMADpy/blob/main/CITATION.cff)
