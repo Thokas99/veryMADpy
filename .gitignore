@@ -21,7 +21,7 @@ build/
 dist/
 
 # Documentation build
-/docs/book/
+/site/
 
 # Downloaded validation data
 .validation-cache/

@@ -1,4 +1,4 @@
-"""Generate the mdBook API reference from public exports and docstrings."""
+"""Generate the API reference from public exports and docstrings."""
 
 from __future__ import annotations
 
@@ -315,7 +315,10 @@ def render_function(namespace: str, name: str, function) -> str:
 def generated_files() -> dict[Path, str]:
     files: dict[Path, str] = {}
     version = vm.__version__
-    files[ROOT / "docs/src/_version.md"] = f"Version {version}\n"
+    index = (ROOT / "docs/src/index.md").read_text(encoding="utf-8")
+    files[ROOT / "docs/src/index.md"] = re.sub(
+        r"^Version \S+$", f"Version {version}", index, flags=re.MULTILINE
+    )
     files[ROOT / "docs/src/api.md"] = (
         "# API reference\n\n"
         "veryMADpy exposes a compact preprocessing and plotting API. "
@@ -323,19 +326,21 @@ def generated_files() -> dict[Path, str]:
         "- [Preprocessing (`verymadpy.pp`)](api/pp.md)\n"
         "- [Plotting (`verymadpy.pl`)](api/pl.md)\n"
     )
-    summary_path = ROOT / "docs/src/SUMMARY.md"
-    summary = summary_path.read_text(encoding="utf-8")
-    start, end = "<!-- generated-api-nav:start -->", "<!-- generated-api-nav:end -->"
-    if summary.count(start) != 1 or summary.count(end) != 1:
-        raise ValueError("SUMMARY.md must contain one generated API navigation region.")
+    config_path = ROOT / "zensical.toml"
+    config = config_path.read_text(encoding="utf-8")
+    start, end = "# generated-api-nav:start", "# generated-api-nav:end"
+    if config.count(start) != 1 or config.count(end) != 1:
+        raise ValueError("zensical.toml must contain one generated API navigation region.")
     navigation = []
     for namespace, names in EXPECTED.items():
-        title = "Preprocessing (`pp`)" if namespace == "pp" else "Plotting (`pl`)"
-        navigation.append(f"- [{title}](api/{namespace}.md)")
-        navigation.extend(f"  - [`{name}`](api/{namespace}/{name}.md)" for name in names)
-    before, remainder = summary.split(start)
+        title = "Preprocessing" if namespace == "pp" else "Plotting"
+        pages = ",\n".join(f'      "api/{namespace}/{name}.md"' for name in names)
+        navigation.append(
+            f'    {{ "{title}" = [\n      {{ "Overview" = "api/{namespace}.md" }},\n{pages},\n    ] }},'
+        )
+    before, remainder = config.split(start)
     _, after = remainder.split(end)
-    files[summary_path] = before + start + "\n" + "\n".join(navigation) + "\n" + end + after
+    files[config_path] = before + start + "\n" + "\n".join(navigation) + "\n    " + end + after
 
     namespaces = {"pp": vm.pp, "pl": vm.pl}
     for namespace, names in EXPECTED.items():

@@ -5,7 +5,7 @@ MAD-based quality control for cell-level metrics in AnnData and pandas, designed
 <p>
   <a href="https://github.com/Thokas99/veryMADpy/actions/workflows/tests.yml"><img src="https://github.com/Thokas99/veryMADpy/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://pypi.org/project/verymadpy/"><img src="https://img.shields.io/pypi/v/verymadpy" alt="PyPI version"></a>
-  <a href="https://thokas99.github.io/veryMADpy/"><img src="https://img.shields.io/badge/docs-mdBook-blue.svg" alt="Documentation"></a>
+  <a href="https://thokas99.github.io/veryMADpy/"><img src="https://img.shields.io/badge/docs-Zensical-blue.svg" alt="Documentation"></a>
   <a href="https://github.com/Thokas99/veryMADpy/releases/latest"><img src="https://img.shields.io/github/v/release/Thokas99/veryMADpy?display_name=tag&sort=semver" alt="Latest GitHub release"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-%3E%3D3.10-blue.svg" alt="Python 3.10 or later"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
@@ -54,7 +54,7 @@ vm.pp.flag_mad_outliers(adata, batch_key="sample_id")
 adata_filtered = vm.pp.filter(adata)
 ```
 
-`inplace=True` writes the QC columns to `.obs`. Undefined QC classifications raise during filtering by default; review the [guide](https://thokas99.github.io/veryMADpy/guide/quality-control.html) to choose an explicit policy.
+`inplace=True` writes the QC columns to `.obs`. Undefined QC classifications raise during filtering by default; review the [guide](https://thokas99.github.io/veryMADpy/guide/quality-control/) to choose an explicit policy.
 
 ## Documentation
 

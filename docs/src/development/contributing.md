@@ -11,13 +11,13 @@ ruff check .
 ruff format --check .
 ```
 
-The mdBook site is generated from Markdown under `docs/src`. API pages are generated from public exports and NumPy-style docstrings:
+The Zensical site is generated from Markdown under `docs/src`. API pages are generated from public exports and NumPy-style docstrings:
 
 ```bash
 python docs/scripts/generate_api.py
 python docs/scripts/generate_api.py --check
 python docs/scripts/check_docs.py
-mdbook build docs
+zensical build
 ```
 
 The checks detect public API drift, missing parameter and docstring sections, invalid local links, pages absent from navigation, and failures in marked tutorial examples. Docs-only dependencies are installed in the documentation workflow, not required by the package at runtime.

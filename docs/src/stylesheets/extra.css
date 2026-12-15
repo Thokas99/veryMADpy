@@ -1,0 +1,28 @@
+/* The built-in teal fails WCAG AA for text on both schemes (3.8:1 on white, 2.2:1 on its
+   own tint), so keep one accent hue and darken or lighten it per scheme. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1f6f68;
+  --md-accent-fg-color: #1f6f68;
+  --md-typeset-a-color: #1f6f68;
+  --md-accent-fg-color--transparent: #1f6f681a;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #8fd0c5;
+  --md-accent-fg-color: #8fd0c5;
+  --md-typeset-a-color: #8fd0c5;
+  --md-accent-fg-color--transparent: #8fd0c51a;
+}
+
+/* Wide tables scroll instead of clipping on narrow screens (Zensical already wraps them). */
+.md-typeset__table {
+  min-width: 0;
+}
+
+/* Cap prose at a readable measure; tables, code and figures keep the full column. */
+.md-typeset > p,
+.md-typeset > ul,
+.md-typeset > ol,
+.md-typeset > blockquote {
+  max-width: 68ch;
+}

@@ -14,7 +14,7 @@
 - AnnData and pandas DataFrame flagging, summaries, explicit filtering, and saved fit provenance.
 - Optional violin, raincloud, outlier summary, and QC composition plots.
 - Four-donor 10x GEM-X PBMC validation, a reproducible workflow, and synthetic performance measurements.
-- Python 3.10–3.13 CI and the mdBook documentation source, deployed to GitHub Pages.
+- Python 3.10–3.13 CI and the Zensical documentation source, deployed to GitHub Pages.
 
 ## Possible extensions
 

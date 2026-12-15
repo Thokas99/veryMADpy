@@ -1,6 +1,6 @@
 # veryMADpy
 
-{{#include _version.md}}
+Version 0.2.0
 
 MAD-based quality control for cell-level metrics in AnnData and pandas workflows.
 

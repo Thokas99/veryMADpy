@@ -1,0 +1,80 @@
+[project]
+site_name = "veryMADpy"
+site_description = "MAD-based quality control for AnnData and pandas"
+site_author = "Thomas Sirchi"
+site_url = "https://thokas99.github.io/veryMADpy/"
+repo_url = "https://github.com/Thokas99/veryMADpy"
+repo_name = "Thokas99/veryMADpy"
+edit_uri = "edit/main/docs/src/"
+extra_css = ["stylesheets/extra.css"]
+docs_dir = "docs/src"
+site_dir = "site"
+copyright = "MIT licensed. Copyright Thomas Sirchi."
+nav = [
+  { "Overview" = "index.md" },
+  { "Getting started" = [
+    "installation.md",
+    "quickstart.md",
+  ] },
+  { "Tutorials" = [
+    "guide/quality-control.md",
+    "guide/sample-aware-qc.md",
+    "guide/custom-metrics.md",
+    "guide/diagnostics.md",
+  ] },
+  { "API reference" = [
+    { "Overview" = "api.md" },
+    # generated-api-nav:start
+    { "Preprocessing" = [
+      { "Overview" = "api/pp.md" },
+      "api/pp/flag_mad_outliers.md",
+      "api/pp/filter.md",
+      "api/pp/summarize_mad.md",
+      "api/pp/mad_scale.md",
+    ] },
+    { "Plotting" = [
+      { "Overview" = "api/pl.md" },
+      "api/pl/qc_summary.md",
+      "api/pl/violin.md",
+      "api/pl/raincloud.md",
+      "api/pl/outlier_summary.md",
+    ] },
+    # generated-api-nav:end
+  ] },
+  { "Methodology" = [
+    "methodology.md",
+    "validation.md",
+  ] },
+  { "Development" = [
+    "development/contributing.md",
+    "development/changelog.md",
+    "references.md",
+  ] },
+]
+
+[project.theme]
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"

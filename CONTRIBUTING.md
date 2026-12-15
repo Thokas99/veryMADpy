@@ -12,4 +12,4 @@ python docs/scripts/check_docs.py
 ```
 
 Numerical changes need evidence: the frozen R-reference and seeded regression fixtures in `tests/data/golden_parity.json` must still pass at their existing tolerances. The full guide, including documentation and release notes, is in the
-[development docs](https://thokas99.github.io/veryMADpy/development/contributing.html).
+[development docs](https://thokas99.github.io/veryMADpy/development/contributing/).

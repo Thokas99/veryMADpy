@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation moved from mdBook to [Zensical](https://zensical.org/).**
+  Configuration is `zensical.toml` (navigation, theme, palettes); the Markdown
+  sources in `docs/src` are unchanged apart from the overview page, which is now
+  `index.md` and carries a version line that `generate_api.py` keeps current.
+  The default Zensical theme replaces the custom mdBook theme, with built-in
+  search, light and dark palettes and an accessible teal accent in
+  `docs/src/stylesheets/extra.css`. Page URLs are now directory-style
+  (`/guide/diagnostics/` instead of `/guide/diagnostics.html`).
+- `generate_api.py` writes the API navigation into `zensical.toml`, and
+  `check_docs.py` verifies that every page is in it. The docs workflow builds
+  with `zensical build --clean` and no longer needs a Rust toolchain.
+
 ## [0.2.0] - 2026-12-15
 
 This release simplifies the internals, makes the test suite independent of R,

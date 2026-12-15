@@ -1,4 +1,4 @@
-"""Check mdBook links and execute marked Python tutorial examples."""
+"""Check documentation links and execute marked Python tutorial examples."""
 
 from __future__ import annotations
 
@@ -49,8 +49,8 @@ def _anchors(path: Path) -> set[str]:
 def check_links() -> int:
     pages = sorted(SRC.rglob("*.md"))
     errors = []
-    summary = SRC / "SUMMARY.md"
-    navigated = set()
+    config = (ROOT / "zensical.toml").read_text(encoding="utf-8")
+    navigated = {(SRC / name).resolve() for name in re.findall(r'"([^"]+\.md)"', config)}
     for source in pages:
         text = _without_fences(source.read_text(encoding="utf-8"))
         for image in re.findall(r"<img\b([^>]+)>", text, re.IGNORECASE):
@@ -75,15 +75,11 @@ def check_links() -> int:
                 continue
             if parsed.fragment and parsed.fragment not in _anchors(target):
                 errors.append(f"{source.relative_to(ROOT)}: missing anchor {destination}")
-            if source == summary:
-                navigated.add(target)
-    expected_pages = {
-        path.resolve() for path in pages if path.name != "_version.md" and path != summary
-    }
+    expected_pages = {path.resolve() for path in pages}
     missing_nav = expected_pages - navigated
     if missing_nav:
         errors.extend(
-            f"SUMMARY.md: page is not in navigation: {path.relative_to(ROOT)}"
+            f"zensical.toml: page is not in navigation: {path.relative_to(ROOT)}"
             for path in sorted(missing_nav)
         )
     if errors:
