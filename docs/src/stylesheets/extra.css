@@ -26,3 +26,47 @@
 .md-typeset > blockquote {
   max-width: 68ch;
 }
+
+/* Tables: keep parameter names whole, and show that a wide table scrolls sideways by
+   fading its edges whenever there is more to see. */
+.md-typeset table code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.md-typeset table td:first-child code {
+  white-space: nowrap;
+}
+.md-typeset__scrollwrap {
+  background:
+    linear-gradient(to right, var(--md-default-bg-color) 30%, transparent) 0 0 / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--md-default-bg-color) 30%, transparent) 100% 0 / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--md-default-fg-color--lighter), transparent) 0 0 / 0.75rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--md-default-fg-color--lighter), transparent) 100% 0 / 0.75rem 100% no-repeat scroll;
+}
+
+/* Plots are opaque white, which glares on the dark scheme. A mild dim and rounded corners
+   seat them on the page without shifting any plot colour. */
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"] {
+  filter: brightness(0.9);
+  border-radius: 0.25rem;
+}
+
+/* Fewer one-word last lines, and balanced headings. */
+.md-typeset p,
+.md-typeset li {
+  text-wrap: pretty;
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  text-wrap: balance;
+}
+
+/* On narrow screens a long last column (descriptions) keeps a readable width and the table
+   scrolls, instead of the column being squeezed to a few characters per line. */
+@media (max-width: 44.9375em) {
+  .md-typeset table:has(th:nth-child(4)) td:last-child,
+  .md-typeset table:has(th:nth-child(4)) th:last-child {
+    min-width: 14rem;
+  }
+}

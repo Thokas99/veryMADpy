@@ -15,6 +15,9 @@
 - `generate_api.py` writes the API navigation into `zensical.toml`, and
   `check_docs.py` verifies that every page is in it. The docs workflow builds
   with `zensical build --clean` and no longer needs a Rust toolchain.
+- The methodology formulas now render (MathJax, loaded from unpkg.com). Wide API
+  tables keep parameter names whole and scroll on narrow screens, plots are dimmed
+  slightly in dark mode, and prose wraps with fewer one-word last lines.
 
 ## [0.2.0] - 2026-12-15
 
