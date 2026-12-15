@@ -75,3 +75,21 @@ import verymadpy as vm
 
 ax = vm.pl.outlier_summary(adata, percent=True, show=False)
 ```
+
+## Gallery
+
+Flagged and undefined cells per metric and for the combined flag.
+
+```python
+vm.pl.outlier_summary(adata, show=False)
+```
+
+![Flagged and undefined cells per metric and for the combined flag.](../../assets/plots/outlier-counts.svg)
+
+Mutually exclusive outcomes as a percentage of each sample.
+
+```python
+vm.pl.outlier_summary(adata, percent=True, combined_only=True, show=False)
+```
+
+![Mutually exclusive outcomes as a percentage of each sample.](../../assets/plots/outlier-percent.svg)

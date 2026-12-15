@@ -87,3 +87,21 @@ import verymadpy as vm
 
 axes = vm.pl.violin(adata, groupby="sample_id", show=False)
 ```
+
+## Gallery
+
+Default metrics with each sample's own lower (dashed) and upper (dotted) cutoffs.
+
+```python
+vm.pl.violin(adata, show=False)
+```
+
+![Default metrics with each sample's own lower (dashed) and upper (dotted) cutoffs.](../../assets/plots/violin-default.svg)
+
+One metric in fitting units (log1p), where the cutoffs are symmetric.
+
+```python
+vm.pl.violin(adata, metrics=["total_counts"], transformed=True, show=False)
+```
+
+![One metric in fitting units (log1p), where the cutoffs are symmetric.](../../assets/plots/violin-transformed.svg)

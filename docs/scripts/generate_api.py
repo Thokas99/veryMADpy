@@ -13,6 +13,9 @@ from typing import Union, get_args, get_origin
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # plot_examples sits beside this file
+
+from plot_examples import CASES as GALLERY
 
 import verymadpy as vm
 
@@ -291,6 +294,21 @@ def render_function(namespace: str, name: str, function) -> str:
         rendered = _render_section(section, parts[section], namespace)
         if rendered:
             output.extend([rendered.rstrip(), ""])
+    if namespace == "pl":
+        output.extend(["## Gallery", ""])
+        for stem, caption, snippet in GALLERY[name]:
+            output.extend(
+                [
+                    caption,
+                    "",
+                    "```python",
+                    snippet,
+                    "```",
+                    "",
+                    f"![{caption}](../../assets/plots/{stem}.svg)",
+                    "",
+                ]
+            )
     return "\n".join(output).rstrip() + "\n"
 
 

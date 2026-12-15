@@ -84,3 +84,21 @@ import verymadpy as vm
 
 axes = vm.pl.raincloud(adata, max_points=500, seed=1, show=False)
 ```
+
+## Gallery
+
+Half violin, boxplot and sampled points; density and box use every cell.
+
+```python
+vm.pl.raincloud(adata, max_points=300, seed=0, show=False)
+```
+
+![Half violin, boxplot and sampled points; density and box use every cell.](../../assets/plots/raincloud-default.svg)
+
+A single metric without threshold lines.
+
+```python
+vm.pl.raincloud(adata, metrics=["pct_counts_mt"], show_thresholds=False, show=False)
+```
+
+![A single metric without threshold lines.](../../assets/plots/raincloud-mito.svg)

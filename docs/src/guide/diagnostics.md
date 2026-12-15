@@ -32,6 +32,26 @@ The violin plot limits displayed values per metric and sample by default. Raincl
 
 `outlier_summary(percent=True)` uses all current observations in each group as the denominator, including undefined classifications. Per-metric bars can overlap. `combined_only=True` displays the mutually exclusive retained, flagged, and undefined outcomes. See [`violin`](../api/pl/violin.md), [`raincloud`](../api/pl/raincloud.md), [`outlier_summary`](../api/pl/outlier_summary.md), and [`qc_summary`](../api/pl/qc_summary.md).
 
+## Gallery
+
+The figures below come from a seeded three-sample dataset (`docs/scripts/plot_examples.py`), fitted sample-wise with the default policy. Each function page lists the exact call behind its figures.
+
+### `violin`
+
+![Violin plots of the three default metrics per sample with each sample's own cutoffs.](../assets/plots/violin-default.svg)
+
+### `raincloud`
+
+![Raincloud plots of the default metrics: half violin, boxplot and sampled points per sample.](../assets/plots/raincloud-default.svg)
+
+### `outlier_summary`
+
+![Percentage of retained, flagged and undefined cells in each sample.](../assets/plots/outlier-percent.svg)
+
+### `qc_summary`
+
+![One figure combining metric distributions and combined QC outcomes.](../assets/plots/qc-summary-violin.svg)
+
 ## Compose with Matplotlib
 
 <!-- docs-run -->

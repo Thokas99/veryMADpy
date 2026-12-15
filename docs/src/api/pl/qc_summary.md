@@ -75,3 +75,21 @@ import verymadpy as vm
 
 fig, axes = vm.pl.qc_summary(adata, kind="raincloud", show=False)
 ```
+
+## Gallery
+
+Distributions and combined outcomes in one figure.
+
+```python
+vm.pl.qc_summary(adata, kind="violin", show=False)
+```
+
+![Distributions and combined outcomes in one figure.](../../assets/plots/qc-summary-violin.svg)
+
+The same review with raincloud panels.
+
+```python
+vm.pl.qc_summary(adata, kind="raincloud", show=False)
+```
+
+![The same review with raincloud panels.](../../assets/plots/qc-summary-raincloud.svg)
