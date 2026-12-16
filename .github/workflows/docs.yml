@@ -51,7 +51,7 @@ jobs:
         run: python docs/scripts/check_docs.py
       - name: Build documentation
         run: zensical build --clean
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
